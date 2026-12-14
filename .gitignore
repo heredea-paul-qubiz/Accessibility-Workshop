@@ -22,3 +22,6 @@ FACILITATOR-ISSUE-MAP.md
 
 # Firebase
 .firebase/
+
+# Angular build cache
+/.angular/cache

@@ -1,14 +1,12 @@
-<article [class]="cardClasses">
-  @if (dismissable) {
-    <button
-      type="button"
-      (click)="dismiss.emit(event.id)"
-      [attr.aria-label]="'Remove ' + event.name + ' from my events'"
-      class="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900/70 text-lg text-white hover:bg-slate-900/90"
-    >
-      <span aria-hidden="true">×</span>
-    </button>
-  }
+<!--
+  Keyboard order: card (focusable container) → title link → Cancel button.
+  The card is labelled by the event name, so a screen reader announces just that.
+-->
+<article
+  [class]="cardClasses"
+  [attr.tabindex]="clickable ? 0 : null"
+  [attr.aria-labelledby]="titleId"
+>
   <div class="relative">
     <img [src]="event.image" alt="" class="h-36 w-full object-cover" />
     @if (badge) {
@@ -20,9 +18,9 @@
     }
   </div>
   <div class="flex flex-1 flex-col gap-2 p-4">
-    <h3 class="text-base font-semibold text-slate-800">
+    <div [id]="titleId" class="text-base font-semibold text-slate-800">
       @if (clickable) {
-        <!-- Stretched link: the whole card is the click target, but it is one real link. -->
+        <!-- Stretched link: clicking anywhere on the card opens the event. -->
         <a
           [routerLink]="['/events', event.id]"
           class="after:absolute after:inset-0 after:content-[''] hover:text-brand-700"
@@ -31,13 +29,24 @@
       } @else {
         {{ event.name }}
       }
-    </h3>
+    </div>
     <div class="text-xs text-slate-500">{{ event.location }}</div>
     <div class="text-xs text-slate-500">
       {{ formatDate(event.startDateTime) }}
     </div>
-    <div class="mt-auto pt-2 text-sm font-medium text-brand-600">
-      {{ formatCurrency(event.price) }}
+    <div class="mt-auto flex items-center justify-between gap-2 pt-2">
+      <span class="text-sm font-medium text-brand-600">
+        {{ formatCurrency(event.price) }}
+      </span>
+      @if (dismissable) {
+        <button
+          type="button"
+          (click)="dismiss.emit(event.id)"
+          class="relative z-10 min-h-11 rounded-md border border-slate-400 px-4 text-sm font-medium text-slate-700 hover:border-red-700 hover:bg-red-50 hover:text-red-700"
+        >
+          Cancel<span class="sr-only"> registration for {{ event.name }}</span>
+        </button>
+      }
     </div>
   </div>
 </article>

@@ -17,6 +17,10 @@ export class EventCardComponent {
   @Output() open = new EventEmitter<string>();
   @Output() dismiss = new EventEmitter<string>();
 
+  get titleId(): string {
+    return `event-title-${this.event.id}`;
+  }
+
   readonly formatCurrency = formatCurrency;
   readonly formatDate = formatDate;
 

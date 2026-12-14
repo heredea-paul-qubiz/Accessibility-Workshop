@@ -34,7 +34,17 @@ export class RegisterPageComponent {
   handleSubmit(): void {
     const validation = validateRegister(this.form);
     this.errors = validation;
-    if (Object.keys(validation).length > 0) {
+    this.formError = "";
+    // Focus the first invalid field, in form order; its error is read with it.
+    const order: [keyof RegisterInput, string][] = [
+      ["name", "register-name"],
+      ["email", "register-email"],
+      ["password", "register-password"],
+      ["confirmPassword", "register-confirm-password"],
+    ];
+    const firstInvalid = order.find(([key]) => validation[key]);
+    if (firstInvalid) {
+      setTimeout(() => document.getElementById(firstInvalid[1])?.focus());
       return;
     }
     const result = this.auth.register(this.form);
@@ -42,6 +52,8 @@ export class RegisterPageComponent {
       this.router.navigate(["/dashboard"]);
     } else {
       this.formError = result.error ?? "Unable to create the account.";
+      // Usually "email already exists": put the user back on that field.
+      setTimeout(() => document.getElementById("register-email")?.focus());
     }
   }
 }

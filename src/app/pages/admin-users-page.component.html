@@ -1,21 +1,31 @@
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between">
     <div>
-      <div class="text-2xl font-semibold text-slate-800">Admin — users</div>
-      <div class="text-sm text-slate-400">{{ rangeLabel }} users</div>
+      <h1
+        #pageHeading
+        tabindex="-1"
+        class="text-2xl font-semibold text-slate-800"
+      >
+        Users
+      </h1>
+      <p class="text-sm text-slate-600">Showing {{ rangeLabel }} users</p>
     </div>
     @if (selectionCount > 0) {
-      <app-button variant="danger" (clicked)="handleDelete()">
+      <app-button variant="danger" (clicked)="confirmingDelete = true">
         Delete account{{ selectionCount > 1 ? "s" : "" }} ({{ selectionCount }})
       </app-button>
     }
   </div>
 
-  <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+  <!-- Announces selection, sorting, paging, saves and deletes (no focus move). -->
+  <p class="sr-only" role="status">{{ statusMessage }}</p>
+
+  <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
     <app-users-table
       [users]="paginator.pageItems"
       [selectedIds]="selectedIds"
       [sort]="sortable.sort"
+      [caption]="tableCaption"
       (toggleSelect)="toggleSelect($event)"
       (toggleSort)="toggleSort($event)"
       (edit)="editing = $event"
@@ -23,7 +33,7 @@
     <app-pagination
       [page]="paginator.page"
       [pageCount]="paginator.pageCount"
-      (onPageChange)="paginator.goToPage($event)"
+      (onPageChange)="goToPage($event)"
     />
   </div>
 
@@ -32,4 +42,41 @@
     (close)="editing = null"
     (save)="handleSave($event)"
   />
+
+  <!-- Deleting accounts can't be undone: confirm first (WCAG 3.3.4). -->
+  <app-modal
+    [open]="confirmingDelete"
+    [title]="
+      'Delete ' +
+      selectionCount +
+      ' account' +
+      (selectionCount > 1 ? 's' : '') +
+      '?'
+    "
+    [showClose]="false"
+    (close)="confirmingDelete = false"
+  >
+    <p class="text-sm text-slate-700">
+      This permanently deletes
+      {{ selectedNames }}. This can't be undone.
+    </p>
+    <div class="mt-6 flex justify-end gap-2">
+      <!-- Focus starts on the safe choice. -->
+      <button
+        type="button"
+        data-autofocus
+        (click)="confirmingDelete = false"
+        class="min-h-11 rounded-md border border-slate-500 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        (click)="handleDelete()"
+        class="min-h-11 rounded-md bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700"
+      >
+        Delete
+      </button>
+    </div>
+  </app-modal>
 </div>

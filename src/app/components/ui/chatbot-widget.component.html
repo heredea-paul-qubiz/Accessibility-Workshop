@@ -77,7 +77,7 @@
     type="button"
     (click)="toggleChat()"
     [attr.aria-expanded]="open"
-    aria-controls="chat-panel"
+    [attr.aria-controls]="open ? 'chat-panel' : null"
     [attr.aria-label]="open ? 'Close chat assistant' : 'Open chat assistant'"
     class="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-2xl text-white shadow-lg hover:bg-brand-700"
   >

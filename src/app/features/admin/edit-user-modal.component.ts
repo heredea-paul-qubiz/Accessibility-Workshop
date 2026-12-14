@@ -11,12 +11,8 @@ import { FormsModule } from "@angular/forms";
 import { ModalComponent } from "@/app/components/ui/modal.component";
 import { ButtonComponent } from "@/app/components/ui/button.component";
 import { TextFieldComponent } from "@/app/components/ui/text-field.component";
-import {
-  DropdownComponent,
-  type DropdownOption,
-} from "@/app/components/ui/dropdown.component";
 
-const ROLE_OPTIONS: DropdownOption[] = USER_ROLES.map((role) => ({
+const ROLE_OPTIONS: { label: string; value: UserRole }[] = USER_ROLES.map((role) => ({
   label: role,
   value: role,
 }));
@@ -29,7 +25,6 @@ const ROLE_OPTIONS: DropdownOption[] = USER_ROLES.map((role) => ({
     ModalComponent,
     ButtonComponent,
     TextFieldComponent,
-    DropdownComponent,
   ],
   templateUrl: "./edit-user-modal.component.html",
 })
@@ -72,6 +67,8 @@ export class EditUserModalComponent implements OnChanges {
     }
     if (!this.isNameValid) {
       this.error = "Name is required.";
+      // Focus the field; its error is read with it (aria-describedby).
+      setTimeout(() => document.getElementById("edit-user-name")?.focus());
       return;
     }
     this.save.emit({

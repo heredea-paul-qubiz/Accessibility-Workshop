@@ -16,6 +16,7 @@ export class LoginPageComponent {
   email = "";
   password = "";
   error = "";
+  submitted = false;
 
   readonly demo = DEMO_CREDENTIALS;
 
@@ -24,7 +25,31 @@ export class LoginPageComponent {
     private router: Router,
   ) {}
 
+  get emailError(): string {
+    if (!this.submitted) return "";
+    if (!this.email.trim()) return "Enter your email.";
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())
+      ? ""
+      : "Enter an email like name@example.com.";
+  }
+
+  get passwordError(): string {
+    return this.submitted && !this.password ? "Enter your password." : "";
+  }
+
   handleSubmit(): void {
+    this.submitted = true;
+    this.error = "";
+    // Focus the first invalid field; its error is read with it.
+    const firstInvalid = this.emailError
+      ? "login-email"
+      : this.passwordError
+        ? "login-password"
+        : null;
+    if (firstInvalid) {
+      setTimeout(() => document.getElementById(firstInvalid)?.focus());
+      return;
+    }
     const result = this.auth.login({
       email: this.email,
       password: this.password,
@@ -33,6 +58,8 @@ export class LoginPageComponent {
       this.router.navigate(["/dashboard"]);
     } else {
       this.error = result.error ?? "Unable to log in.";
+      // Back to the email field to try again; the alert above is read out.
+      setTimeout(() => document.getElementById("login-email")?.focus());
     }
   }
 }

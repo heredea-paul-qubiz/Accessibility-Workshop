@@ -115,13 +115,13 @@ export class DateTimeFieldComponent {
   }
 
   segmentClasses(seg: Segment): string {
-    const width = seg.digits === 4 ? "w-12" : "w-8";
-    return `${width} rounded-sm bg-transparent px-0.5 text-center tabular-nums text-slate-800 caret-transparent placeholder:text-slate-500 selection:bg-transparent focus:bg-brand-600 focus:text-white focus:placeholder:text-white focus:outline-none focus-visible:outline-none`;
+    const width = seg.digits === 4 ? "w-14" : "w-11";
+    return `${width} h-11 rounded-sm bg-transparent px-0.5 text-center tabular-nums text-slate-800 caret-transparent placeholder:text-slate-500 selection:bg-transparent focus:bg-brand-600 focus:text-white focus:placeholder:text-white focus:outline-none focus-visible:outline-none`;
   }
 
   get boxClasses(): string {
     const border = this.error ? "border-red-700" : "border-slate-500";
-    return `flex min-h-11 items-center gap-0.5 rounded-md border ${border} bg-white px-2 text-sm focus-within:ring-2 focus-within:ring-brand-600`;
+    return `flex items-center gap-0.5 rounded-md border ${border} bg-white px-2 text-sm focus-within:ring-2 focus-within:ring-brand-600`;
   }
 
   // ---- Interaction --------------------------------------------------------

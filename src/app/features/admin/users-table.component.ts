@@ -14,16 +14,30 @@ export class UsersTableComponent {
   @Input() users: User[] = [];
   @Input() selectedIds: Set<string> = new Set();
   @Input() sort: SortState<UserSortKey> | null = null;
+  @Input() caption = "Users";
   @Output() toggleSelect = new EventEmitter<string>();
   @Output() toggleSort = new EventEmitter<UserSortKey>();
   @Output() edit = new EventEmitter<User>();
 
   readonly formatDate = formatDate;
 
+  /** Every column's data, read with the row's Select and Edit buttons. */
+  userSummary(user: User): string {
+    return `${user.name}, email ${user.email}, role ${user.role}, registered ${formatDate(user.registeredAt)}`;
+  }
+
+  /** Visual arrow only (aria-hidden); the state is exposed with aria-sort. */
   sortIndicator(key: UserSortKey): string {
     if (this.sort?.key !== key) {
       return "";
     }
-    return this.sort.direction === "asc" ? " ▲" : " ▼";
+    return this.sort.direction === "asc" ? "▲" : "▼";
+  }
+
+  ariaSort(key: UserSortKey): "ascending" | "descending" | "none" {
+    if (this.sort?.key !== key) {
+      return "none";
+    }
+    return this.sort.direction === "asc" ? "ascending" : "descending";
   }
 }

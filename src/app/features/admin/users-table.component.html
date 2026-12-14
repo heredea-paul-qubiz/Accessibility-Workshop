@@ -1,53 +1,82 @@
 <table class="w-full border-collapse text-sm">
+  <caption class="sr-only">{{ caption }}</caption>
   <thead>
-    <tr class="border-b border-slate-200 text-left text-slate-500">
-      <th class="w-10 px-3 py-2"></th>
-      <th class="px-3 py-2">
-        <span
+    <tr class="border-b border-slate-200 text-left text-slate-600">
+      <th scope="col" class="w-14 px-1 py-2">
+        <span class="sr-only">Select</span>
+      </th>
+      <!-- Sortable columns: a real button in the header; aria-sort on the th. -->
+      <th scope="col" class="px-3 py-2" [attr.aria-sort]="ariaSort('name')">
+        <button
+          type="button"
           (click)="toggleSort.emit('name')"
-          class="cursor-pointer font-medium hover:text-slate-700"
+          class="-mx-2 flex min-h-11 items-center gap-1 rounded-md px-2 font-medium hover:bg-slate-100 hover:text-slate-800"
         >
-          Name{{ sortIndicator("name") }}
-        </span>
+          Name
+          <span aria-hidden="true" class="w-3 text-xs">{{ sortIndicator("name") }}</span>
+        </button>
       </th>
-      <th class="px-3 py-2 font-medium">Email</th>
-      <th class="px-3 py-2 font-medium">Role</th>
-      <th class="px-3 py-2">
-        <span
+      <th scope="col" class="px-3 py-2 font-medium">Email</th>
+      <th scope="col" class="px-3 py-2 font-medium">Role</th>
+      <th
+        scope="col"
+        class="px-3 py-2"
+        [attr.aria-sort]="ariaSort('registeredAt')"
+      >
+        <button
+          type="button"
           (click)="toggleSort.emit('registeredAt')"
-          class="cursor-pointer font-medium hover:text-slate-700"
+          class="-mx-2 flex min-h-11 items-center gap-1 rounded-md px-2 font-medium hover:bg-slate-100 hover:text-slate-800"
         >
-          Registered{{ sortIndicator("registeredAt") }}
-        </span>
+          Registered
+          <span aria-hidden="true" class="w-3 text-xs">{{ sortIndicator("registeredAt") }}</span>
+        </button>
       </th>
-      <th class="w-12 px-3 py-2"></th>
+      <th scope="col" class="w-14 px-1 py-2">
+        <span class="sr-only">Actions</span>
+      </th>
     </tr>
   </thead>
   <tbody>
     @for (user of users; track user.id) {
-      <tr class="border-b border-slate-100 hover:bg-slate-50">
-        <td class="px-3 py-2">
-          <input
-            type="checkbox"
-            [checked]="selectedIds.has(user.id)"
-            (change)="toggleSelect.emit(user.id)"
-          />
+      <tr
+        [class]="
+          'border-b border-slate-100 ' +
+          (selectedIds.has(user.id) ? 'bg-brand-50' : 'hover:bg-slate-50')
+        "
+      >
+        <td class="px-1">
+          <!-- The label makes the whole 44px cell the click target. -->
+          <label
+            class="flex h-11 w-11 cursor-pointer items-center justify-center"
+          >
+            <input
+              type="checkbox"
+              class="h-5 w-5 cursor-pointer accent-brand-600"
+              [checked]="selectedIds.has(user.id)"
+              (change)="toggleSelect.emit(user.id)"
+            />
+            <span class="sr-only">Click to select the user {{ userSummary(user) }}</span>
+          </label>
         </td>
-        <td class="px-3 py-2 font-medium text-slate-800">
+        <!-- Row header: cells are read with the user's name for context. -->
+        <th scope="row" class="px-3 py-2 text-left font-medium text-slate-800">
           {{ user.name }}
-        </td>
-        <td class="px-3 py-2 text-slate-500">{{ user.email }}</td>
-        <td class="px-3 py-2 text-slate-500">{{ user.role }}</td>
-        <td class="px-3 py-2 text-slate-500">
+        </th>
+        <td class="px-3 py-2 text-slate-600">{{ user.email }}</td>
+        <td class="px-3 py-2 text-slate-600">{{ user.role }}</td>
+        <td class="px-3 py-2 text-slate-600">
           {{ formatDate(user.registeredAt) }}
         </td>
-        <td class="px-3 py-2">
-          <span
+        <td class="px-1">
+          <button
+            type="button"
+            [attr.aria-label]="'Click to edit the user ' + userSummary(user)"
             (click)="edit.emit(user)"
-            class="cursor-pointer text-slate-400 hover:text-brand-600"
+            class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-200"
           >
-            ✎
-          </span>
+            <img src="icons/pencil.svg" alt="" class="h-5 w-5" />
+          </button>
         </td>
       </tr>
     }

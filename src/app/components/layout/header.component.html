@@ -1,6 +1,6 @@
 <header class="border-b border-slate-200 bg-white">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-    <a routerLink="/dashboard" class="flex items-center gap-2 text-brand-600">
+    <a routerLink="/dashboard" class="flex min-h-11 items-center gap-2 text-brand-600">
       <span class="text-2xl" aria-hidden="true">◆</span>
       <span class="text-lg font-semibold">Eventer</span>
     </a>
@@ -11,7 +11,7 @@
           routerLink="/dashboard"
           routerLinkActive="font-semibold text-brand-700"
           ariaCurrentWhenActive="page"
-          class="text-slate-600 hover:text-brand-600"
+          class="inline-flex min-h-11 items-center px-1 text-slate-600 hover:text-brand-600"
           >Dashboard</a
         >
         <a
@@ -19,7 +19,7 @@
           routerLinkActive="font-semibold text-brand-700"
           [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
-          class="text-slate-600 hover:text-brand-600"
+          class="inline-flex min-h-11 items-center px-1 text-slate-600 hover:text-brand-600"
           >Events</a
         >
       }
@@ -29,11 +29,11 @@
             #adminTrigger
             type="button"
             [attr.aria-expanded]="adminMenuOpen"
-            aria-controls="admin-menu"
+            [attr.aria-controls]="adminMenuOpen ? 'admin-menu' : null"
             (click)="toggleAdminMenu()"
             (keydown)="onTriggerKeydown($event)"
             [class]="
-              'flex items-center gap-1 rounded-md px-2 py-1 hover:text-brand-700 ' +
+              'flex min-h-11 items-center gap-1 rounded-md px-2 hover:text-brand-700 ' +
               (adminMenuOpen ? 'bg-slate-100 text-slate-800' : 'text-slate-600')
             "
           >
@@ -77,18 +77,18 @@
           <button
             type="button"
             (click)="handleLogout()"
-            class="rounded bg-slate-100 px-3 py-1.5 text-slate-700 hover:bg-slate-200"
+            class="min-h-11 rounded bg-slate-100 px-4 text-slate-700 hover:bg-slate-200"
           >
             Log out
           </button>
         </div>
       } @else {
-        <a routerLink="/login" class="text-slate-600 hover:text-brand-600"
+        <a routerLink="/login" class="inline-flex min-h-11 items-center px-1 text-slate-600 hover:text-brand-600"
           >Log in</a
         >
         <a
           routerLink="/register"
-          class="rounded bg-brand-600 px-3 py-1.5 text-white hover:bg-brand-700"
+          class="inline-flex min-h-11 items-center rounded bg-brand-600 px-4 text-white hover:bg-brand-700"
           >Sign up</a
         >
       }

@@ -1,35 +1,48 @@
 @if (pageCount > 1) {
-  <div class="flex items-center justify-center gap-2 py-4">
-    <button
-      type="button"
-      (click)="onPageChange.emit(page - 1)"
-      [disabled]="page === 1"
-      class="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 disabled:text-slate-300"
-    >
-      ‹
-    </button>
+  <nav aria-label="Pagination" class="flex justify-center py-4">
+    <ul class="flex items-center gap-2">
+      <li>
+        <!-- aria-disabled (not disabled): focus isn't lost on the first/last page. -->
+        <button
+          type="button"
+          aria-label="Previous page"
+          [attr.aria-disabled]="page === 1 || null"
+          (click)="go(page - 1)"
+          [class]="arrowClasses(page > 1)"
+        >
+          <img src="icons/chevron-left.svg" alt="" class="h-5 w-5" />
+        </button>
+      </li>
 
-    @for (pageNumber of pages; track pageNumber) {
-      <button
-        type="button"
-        (click)="onPageChange.emit(pageNumber)"
-        [class]="
-          pageNumber === page
-            ? 'h-8 w-8 rounded text-sm bg-brand-500 text-white'
-            : 'h-8 w-8 rounded text-sm border border-slate-200 text-slate-600 hover:bg-slate-100'
-        "
-      >
-        {{ pageNumber }}
-      </button>
-    }
+      @for (pageNumber of pages; track pageNumber) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-label]="'Page ' + pageNumber"
+            [attr.aria-current]="pageNumber === page ? 'page' : null"
+            (click)="go(pageNumber)"
+            [class]="
+              pageNumber === page
+                ? 'h-11 w-11 rounded-md bg-brand-600 text-sm font-semibold text-white'
+                : 'h-11 w-11 rounded-md border border-slate-500 text-sm text-slate-700 hover:bg-slate-100'
+            "
+          >
+            {{ pageNumber }}
+          </button>
+        </li>
+      }
 
-    <button
-      type="button"
-      (click)="onPageChange.emit(page + 1)"
-      [disabled]="page === pageCount"
-      class="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 disabled:text-slate-300"
-    >
-      ›
-    </button>
-  </div>
+      <li>
+        <button
+          type="button"
+          aria-label="Next page"
+          [attr.aria-disabled]="page === pageCount || null"
+          (click)="go(page + 1)"
+          [class]="arrowClasses(page < pageCount)"
+        >
+          <img src="icons/chevron-right.svg" alt="" class="h-5 w-5" />
+        </button>
+      </li>
+    </ul>
+  </nav>
 }

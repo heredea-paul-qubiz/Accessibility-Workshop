@@ -15,6 +15,9 @@ const MONTH_NAMES = [
   "December",
 ];
 
+/** Picker height plus its margin, in px. */
+const PICKER_HEIGHT = 330;
+
 @Component({
   selector: "app-expiry-date-field",
   standalone: true,
@@ -34,6 +37,8 @@ export class ExpiryDateFieldComponent {
   text = "";
 
   pickerOpen = false;
+  /** Open above the field when there isn't room below (e.g. low in a dialog). */
+  openUp = false;
   pickerYear = 0;
   activeMonth = 1;
 
@@ -112,6 +117,10 @@ export class ExpiryDateFieldComponent {
     this.pickerYear = inRange ? selected.year : this.minYear;
     this.activeMonth =
       inRange && !this.isDisabled(selected.month) ? selected.month : this.firstEnabledMonth();
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    this.openUp = spaceBelow < PICKER_HEIGHT && spaceAbove > spaceBelow;
     this.pickerOpen = true;
     this.focusActiveMonth();
   }

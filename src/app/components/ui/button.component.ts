@@ -23,6 +23,6 @@ export class ButtonComponent {
   @Output() clicked = new EventEmitter<void>();
 
   get classes(): string {
-    return `rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed ${VARIANT_CLASSES[this.variant]} ${this.className}`;
+    return `min-h-11 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed ${VARIANT_CLASSES[this.variant]} ${this.className}`;
   }
 }

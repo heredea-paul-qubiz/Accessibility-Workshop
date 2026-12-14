@@ -72,7 +72,7 @@ export class AdminUsersPageComponent implements OnInit, OnDestroy {
       const total = this.sortable.items.length;
       this.statusMessage =
         `Users page. A table of ${total} user records that you can select and edit. ` +
-        `Columns: Select, Name, Email, Role, Registered, Edit.`;
+        `Each row has a select checkbox, then Name, Email, Role and Registered columns, then an edit button.`;
       this.cdr.markForCheck();
     }, 600);
   }

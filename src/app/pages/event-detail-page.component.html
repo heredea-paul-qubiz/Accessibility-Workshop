@@ -27,18 +27,18 @@
         <dl id="event-facts" class="flex flex-col gap-1 text-sm text-slate-700">
           <div>
             <dt class="inline font-semibold text-slate-800">Event location:</dt>&ngsp;
-            <dd class="inline">{{ event.location }}</dd><span class="sr-only">. </span>
+            <dd class="inline">{{ event.location }}<span class="sr-only">. </span></dd>
           </div>
           <div>
             <dt class="inline font-semibold text-slate-800">Event schedule:</dt>&ngsp;
             <dd class="inline">
               {{ formatDateTime(event.startDateTime) }}; Ends
-              {{ formatDateTime(event.endDateTime) }}
-            </dd><span class="sr-only">. </span>
+              {{ formatDateTime(event.endDateTime) }}<span class="sr-only">. </span>
+            </dd>
           </div>
           <div>
             <dt class="inline font-semibold text-slate-800">Event capacity:</dt>&ngsp;
-            <dd class="inline">Up to {{ event.maxPeople }} people</dd><span class="sr-only">. </span>
+            <dd class="inline">Up to {{ event.maxPeople }} people<span class="sr-only">. </span></dd>
           </div>
         </dl>
 

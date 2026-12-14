@@ -7,6 +7,7 @@ import {
 } from "@angular/core";
 import { Location } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router";
+import { Title } from "@angular/platform-browser";
 import type { EventItem } from "@/types";
 import { findEventById } from "@/lib/repositories/eventRepository";
 import {
@@ -46,11 +47,16 @@ export class EventDetailPageComponent implements OnInit, AfterViewInit {
     private route: ActivatedRoute,
     private router: Router,
     private location: Location,
+    private titleService: Title,
   ) {}
 
   ngOnInit(): void {
     const eventId = this.route.snapshot.paramMap.get("eventId") ?? undefined;
     this.event = findEventById(eventId);
+    // Unique title per event (WCAG 2.4.2), e.g. "React Summit 2026 · Eventer".
+    this.titleService.setTitle(
+      this.event ? `${this.event.name} · Eventer` : "Event not found · Eventer",
+    );
     if (this.event) {
       this.registered = isRegisteredInStore(this.event.id);
     }

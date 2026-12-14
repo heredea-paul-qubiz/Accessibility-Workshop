@@ -64,7 +64,7 @@ export class CarouselComponent<T> implements OnChanges {
       "group flex h-12 w-12 shrink-0 items-center justify-center rounded-full border";
     const state = enabled
       ? "border-slate-500 text-slate-700 hover:border-brand-600 hover:bg-brand-600 hover:text-white"
-      : "cursor-not-allowed border-slate-200 text-slate-300";
+      : "cursor-not-allowed border-slate-300 text-slate-400";
     return `${base} ${state}`;
   }
 }

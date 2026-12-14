@@ -1,4 +1,4 @@
-<app-modal [open]="open" title="Session expiring" (close)="stay.emit()">
+<app-modal [open]="open" [title]="'Session expiring'" (close)="stay.emit()">
   <div class="flex flex-col gap-4">
     <p class="text-slate-700">
       You have been inactive. For your security, you will be automatically

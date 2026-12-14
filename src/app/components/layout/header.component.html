@@ -1,11 +1,11 @@
 <header class="border-b border-slate-200 bg-white">
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
     <a routerLink="/dashboard" class="flex min-h-11 items-center gap-2 text-brand-600">
       <span class="text-2xl" aria-hidden="true">◆</span>
       <span class="text-lg font-semibold">Eventer</span>
     </a>
 
-    <nav aria-label="Main" class="flex items-center gap-5 text-sm">
+    <nav aria-label="Main" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
       @if (auth.isAuthenticated()) {
         <a
           routerLink="/dashboard"
@@ -72,12 +72,12 @@
         </div>
       }
       @if (auth.isAuthenticated()) {
-        <div class="flex items-center gap-3">
-          <span class="text-slate-500">{{ auth.currentUser()?.name }}</span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="text-slate-600">{{ auth.currentUser()?.name }}</span>
           <button
             type="button"
             (click)="handleLogout()"
-            class="min-h-11 rounded bg-slate-100 px-4 text-slate-700 hover:bg-slate-200"
+            class="min-h-11 rounded-md border border-slate-500 bg-white px-4 text-slate-700 hover:bg-slate-100"
           >
             Log out
           </button>

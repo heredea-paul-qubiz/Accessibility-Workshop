@@ -2,9 +2,9 @@
   <caption class="sr-only">{{ caption }}</caption>
   <thead>
     <tr class="border-b border-slate-200 text-left text-slate-600">
-      <th scope="col" class="w-14 px-1 py-2">
-        <span class="sr-only">Select</span>
-      </th>
+      <!-- No header text for the Select / Edit columns: otherwise NVDA reads
+           "Select" (column) + the row's name before "Click to select...". -->
+      <td class="w-14 px-1 py-2"></td>
       <!-- Sortable columns: a real button in the header; aria-sort on the th. -->
       <th scope="col" class="px-3 py-2" [attr.aria-sort]="ariaSort('name')">
         <button
@@ -32,9 +32,7 @@
           <span aria-hidden="true" class="w-3 text-xs">{{ sortIndicator("registeredAt") }}</span>
         </button>
       </th>
-      <th scope="col" class="w-14 px-1 py-2">
-        <span class="sr-only">Actions</span>
-      </th>
+      <td class="w-14 px-1 py-2"></td>
     </tr>
   </thead>
   <tbody>
@@ -56,13 +54,10 @@
               [checked]="selectedIds.has(user.id)"
               (change)="toggleSelect.emit(user.id)"
             />
-            <span class="sr-only">Click to select the user {{ userSummary(user) }}</span>
+            <span class="sr-only">Click to select. {{ userSummary(user) }}</span>
           </label>
         </td>
-        <!-- Row header: cells are read with the user's name for context. -->
-        <th scope="row" class="px-3 py-2 text-left font-medium text-slate-800">
-          {{ user.name }}
-        </th>
+        <td class="px-3 py-2 font-medium text-slate-800">{{ user.name }}</td>
         <td class="px-3 py-2 text-slate-600">{{ user.email }}</td>
         <td class="px-3 py-2 text-slate-600">{{ user.role }}</td>
         <td class="px-3 py-2 text-slate-600">
@@ -71,7 +66,7 @@
         <td class="px-1">
           <button
             type="button"
-            [attr.aria-label]="'Click to edit the user ' + userSummary(user)"
+            [attr.aria-label]="'Click to edit. ' + userSummary(user)"
             (click)="edit.emit(user)"
             class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-200"
           >

@@ -31,7 +31,11 @@
             [attr.aria-expanded]="adminMenuOpen"
             aria-controls="admin-menu"
             (click)="toggleAdminMenu()"
-            class="flex items-center gap-1 text-slate-600 hover:text-brand-600"
+            (keydown)="onTriggerKeydown($event)"
+            [class]="
+              'flex items-center gap-1 rounded-md px-2 py-1 hover:text-brand-700 ' +
+              (adminMenuOpen ? 'bg-slate-100 text-slate-800' : 'text-slate-600')
+            "
           >
             Admin
             <img
@@ -43,26 +47,25 @@
           </button>
           @if (adminMenuOpen) {
             <div class="absolute right-0 top-full z-20 w-32 pt-2">
+              <!-- Hover and keyboard focus: the same light blue row
+                   (no ring). -->
               <ul
                 id="admin-menu"
-                class="overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg"
+                class="overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+                (keydown)="onMenuKeydown($event)"
               >
-                <li>
-                  <a
-                    routerLink="/admin/users"
-                    (click)="adminMenuOpen = false"
-                    class="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600"
-                    >Users</a
-                  >
-                </li>
-                <li>
-                  <a
-                    routerLink="/admin/events"
-                    (click)="adminMenuOpen = false"
-                    class="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600"
-                    >Events</a
-                  >
-                </li>
+                @for (item of adminLinks; track item.path) {
+                  <li>
+                    <a
+                      [routerLink]="item.path"
+                      routerLinkActive="font-semibold text-slate-900"
+                      ariaCurrentWhenActive="page"
+                      (click)="adminMenuOpen = false"
+                      class="flex min-h-11 items-center px-3 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:text-brand-700 focus-visible:outline-none"
+                      >{{ item.label }}</a
+                    >
+                  </li>
+                }
               </ul>
             </div>
           }

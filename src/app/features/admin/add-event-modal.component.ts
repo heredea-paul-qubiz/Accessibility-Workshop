@@ -1,9 +1,16 @@
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import type { NewEventInput } from "@/types";
 import { ModalComponent } from "@/app/components/ui/modal.component";
 import { ButtonComponent } from "@/app/components/ui/button.component";
 import { TextFieldComponent } from "@/app/components/ui/text-field.component";
+import { DateTimeFieldComponent } from "@/app/components/ui/date-time-field.component";
 import { readFileAsDataUrl } from "@/lib/file";
 import { validateNewEvent, type ValidationErrors } from "@/lib/validation";
 
@@ -21,7 +28,13 @@ const EMPTY_FORM: NewEventInput = {
 @Component({
   selector: "app-add-event-modal",
   standalone: true,
-  imports: [FormsModule, ModalComponent, ButtonComponent, TextFieldComponent],
+  imports: [
+    FormsModule,
+    ModalComponent,
+    ButtonComponent,
+    TextFieldComponent,
+    DateTimeFieldComponent,
+  ],
   templateUrl: "./add-event-modal.component.html",
 })
 export class AddEventModalComponent {
@@ -32,13 +45,38 @@ export class AddEventModalComponent {
   form: NewEventInput = { ...EMPTY_FORM };
   errors: ValidationErrors<NewEventInput> = {};
 
+  /** What was picked, shown as an icon + name instead of a preview. */
+  selectedFile: { name: string; isImage: boolean } | null = null;
+
+  constructor(private cdr: ChangeDetectorRef) {}
+
+  get imageDescribedBy(): string {
+    return ["event-image-file", this.errors.image ? "event-image-error" : ""]
+      .filter(Boolean)
+      .join(" ");
+  }
+
   async handleImage(fileList: FileList | null): Promise<void> {
     const file = fileList?.[0];
     if (!file) {
       return;
     }
-    const dataUrl = await readFileAsDataUrl(file);
-    this.form.image = dataUrl;
+    const isImage = file.type.startsWith("image/");
+    this.selectedFile = { name: file.name, isImage };
+    const { image: _previous, ...otherErrors } = this.errors;
+    if (isImage) {
+      this.form.image = await readFileAsDataUrl(file);
+      this.errors = otherErrors;
+    } else {
+      // Explain what's wrong instead of silently ignoring the file.
+      this.form.image = "";
+      this.errors = {
+        ...otherErrors,
+        image: "This file is not an image. Choose a JPG, PNG, GIF or WebP file.",
+      };
+    }
+    // Zoneless: the file read finishes outside a template event.
+    this.cdr.markForCheck();
   }
 
   handleSubmit(): void {
@@ -59,6 +97,7 @@ export class AddEventModalComponent {
     }
     this.create.emit(this.form);
     this.form = { ...EMPTY_FORM };
+    this.selectedFile = null;
     this.close.emit();
   }
 }

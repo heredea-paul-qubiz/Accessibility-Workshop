@@ -1,4 +1,9 @@
-<app-modal [open]="open" title="Add event" (close)="close.emit()">
+<app-modal
+  [open]="open"
+  title="Add event"
+  [showClose]="false"
+  (close)="close.emit()"
+>
   <p class="mb-4 text-xs text-slate-600">
     Fields marked <span aria-hidden="true">*</span> are required.
   </p>
@@ -7,32 +12,71 @@
     <app-text-field
       fieldId="event-name"
       label="Event name"
+      placeholder="e.g. Frontend Accessibility Day 2027"
       [required]="true"
       [(value)]="form.name"
       [error]="errors.name || ''"
     />
 
     <div class="flex flex-col gap-1">
-      <label for="event-image" class="text-sm font-medium text-slate-700">
+      <span id="event-image-label" class="text-sm font-medium text-slate-700">
         Image <span aria-hidden="true" class="text-red-700">*</span>
-      </label>
+      </span>
+
+      <!--
+        The native file input is hidden: only the button below is focusable
+        and clickable. aria-hidden + tabindex="-1" keep it out of the
+        keyboard order and the accessibility tree.
+      -->
       <input
-        id="event-image"
+        #fileInput
         type="file"
         accept="image/*"
-        required
-        [attr.aria-invalid]="errors.image ? 'true' : null"
-        [attr.aria-describedby]="errors.image ? 'event-image-error' : null"
+        class="sr-only"
+        tabindex="-1"
+        aria-hidden="true"
         (change)="handleImage($any($event.target).files)"
-        class="text-sm text-slate-700 file:mr-3 file:min-h-11 file:rounded-md file:border file:border-slate-500 file:bg-white file:px-4 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-100"
       />
-      @if (form.image) {
-        <img
-          [src]="form.image"
-          alt="Selected image preview"
-          class="mt-2 h-24 w-40 rounded object-cover"
-        />
-      }
+      <div class="flex items-center gap-3">
+        <button
+          id="event-image"
+          type="button"
+          aria-labelledby="event-image-label event-image"
+          [attr.aria-describedby]="imageDescribedBy"
+          [attr.aria-invalid]="errors.image ? 'true' : null"
+          aria-required="true"
+          (click)="fileInput.click()"
+          [class]="
+            'min-h-11 shrink-0 rounded-md border bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 ' +
+            (errors.image ? 'border-red-700' : 'border-slate-500')
+          "
+        >
+          {{ selectedFile ? "Change file" : "Choose file" }}
+        </button>
+
+        <!-- Not clickable: just shows what was picked (icon by file type + name). -->
+        <p
+          id="event-image-file"
+          class="flex min-w-0 items-center gap-2 text-sm text-slate-700"
+        >
+          @if (selectedFile) {
+            <img
+              [src]="selectedFile.isImage ? 'icons/image.svg' : 'icons/file.svg'"
+              alt=""
+              class="h-8 w-8 shrink-0"
+            />
+            <span class="truncate">
+              <span class="sr-only">
+                Selected {{ selectedFile.isImage ? "image" : "file" }}:
+              </span>
+              {{ selectedFile.name }}
+            </span>
+          } @else {
+            <span class="text-slate-600">No file chosen</span>
+          }
+        </p>
+      </div>
+
       @if (errors.image) {
         <span
           id="event-image-error"
@@ -43,19 +87,17 @@
       }
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
-      <app-text-field
+    <div class="flex flex-col gap-4">
+      <app-date-time-field
         fieldId="event-start"
         label="Starts"
-        type="datetime-local"
         [required]="true"
         [(value)]="form.startDateTime"
         [error]="errors.startDateTime || ''"
       />
-      <app-text-field
+      <app-date-time-field
         fieldId="event-end"
         label="Ends"
-        type="datetime-local"
         [required]="true"
         [(value)]="form.endDateTime"
         [error]="errors.endDateTime || ''"

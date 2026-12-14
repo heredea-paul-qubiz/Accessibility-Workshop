@@ -13,7 +13,9 @@ import {
 let nextModalId = 0;
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  ['a[href]', 'button:not([disabled])', 'input:not([disabled])', 'select:not([disabled])', 'textarea:not([disabled])', '[tabindex]']
+    .map((selector) => `${selector}:not([tabindex="-1"])`)
+    .join(", ");
 
 @Component({
   selector: "app-modal",

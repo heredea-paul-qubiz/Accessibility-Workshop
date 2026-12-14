@@ -14,12 +14,8 @@ export class EventCardComponent {
   @Input() badge?: string;
   @Input() clickable = false;
   @Input() dismissable = false;
-  @Output() open = new EventEmitter<string>();
+  @Input() cardLabel?: string;
   @Output() dismiss = new EventEmitter<string>();
-
-  get titleId(): string {
-    return `event-title-${this.event.id}`;
-  }
 
   readonly formatCurrency = formatCurrency;
   readonly formatDate = formatDate;

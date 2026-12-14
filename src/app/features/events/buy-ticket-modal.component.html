@@ -4,66 +4,76 @@
   (close)="close.emit()"
 >
   @if (result) {
-    <div
+    <!-- role="alert": the payment outcome is announced as soon as it appears. -->
+    <p
+      role="alert"
       [class]="
         result.type === 'success'
-          ? 'mb-4 rounded-md px-3 py-2 text-sm bg-green-50 text-green-700'
-          : 'mb-4 rounded-md px-3 py-2 text-sm bg-red-50 text-red-600'
+          ? 'mb-4 flex items-center gap-2 rounded-md px-3 py-2 text-sm bg-green-50 text-green-800'
+          : 'mb-4 flex items-center gap-2 rounded-md px-3 py-2 text-sm bg-red-50 text-red-800'
       "
     >
+      <span aria-hidden="true">{{ result.type === "success" ? "✔" : "⚠" }}</span>
       {{ result.text }}
-    </div>
+    </p>
   }
 
-  <form (ngSubmit)="handleSubmit()" class="flex flex-col gap-4">
-    <div class="flex flex-col gap-1">
-      <input
-        [(ngModel)]="card"
-        name="card"
-        placeholder="Card number"
-        class="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
-      />
-      @if (cardError) {
-        <span class="text-xs text-red-500">{{ cardError }}</span>
-      }
-    </div>
+  <p class="mb-4 text-xs text-slate-600">
+    All fields are required<span aria-hidden="true"> (*)</span>.
+  </p>
+
+  <form (ngSubmit)="handleSubmit()" novalidate class="flex flex-col gap-4">
+    <app-text-field
+      fieldId="card-number"
+      label="Card number"
+      [(value)]="card"
+      [required]="true"
+      autocomplete="cc-number"
+      inputmode="numeric"
+      [maxlength]="16"
+      hint="16 digits, no spaces."
+      [error]="cardError"
+    />
 
     <app-text-field
+      fieldId="card-name"
       label="Name on card"
       [(value)]="name"
+      [required]="true"
+      autocomplete="cc-name"
       placeholder="Jane Doe"
       [error]="nameError"
     />
 
     <div class="grid grid-cols-2 gap-4">
-      <div class="flex flex-col gap-1">
-        <input
-          [(ngModel)]="expiry"
-          name="expiry"
-          placeholder="MM/YY"
-          class="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
-        />
-        @if (expiryError) {
-          <span class="text-xs text-red-500">{{ expiryError }}</span>
-        }
-      </div>
-      <div class="flex flex-col gap-1">
-        <input
-          [(ngModel)]="cvc"
-          name="cvc"
-          placeholder="CVC"
-          class="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
-        />
-        @if (cvcError) {
-          <span class="text-xs text-red-500">{{ cvcError }}</span>
-        }
-      </div>
+      <app-text-field
+        fieldId="card-expiry"
+        label="Expiry date"
+        [(value)]="expiry"
+        [required]="true"
+        autocomplete="cc-exp"
+        inputmode="numeric"
+        [maxlength]="5"
+        hint="MM/YY"
+        [error]="expiryError"
+      />
+      <app-text-field
+        fieldId="card-cvc"
+        label="Security code (CVC)"
+        [(value)]="cvc"
+        [required]="true"
+        autocomplete="cc-csc"
+        inputmode="numeric"
+        [maxlength]="3"
+        hint="3 digits on the back."
+        [error]="cvcError"
+      />
     </div>
 
     <div
-      class="flex items-center justify-between border-t border-slate-100 pt-4"
+      class="flex items-center justify-between border-t border-slate-200 pt-4"
     >
-      <span class="text-sm text-slate-500">Total</span>
+      <span class="text-sm text-slate-600">Total</span>
       <span class="text-lg font-semibold text-slate-800">
         {{ formatCurrency(event.price) }}
       </span>
@@ -73,7 +83,7 @@
       <app-button type="button" variant="secondary" (clicked)="close.emit()">
         Cancel
       </app-button>
-      <app-button type="submit" [disabled]="!isComplete"> Pay now </app-button>
+      <app-button type="submit">Pay now</app-button>
     </div>
   </form>
 </app-modal>

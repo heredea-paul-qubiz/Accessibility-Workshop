@@ -35,6 +35,7 @@
               [clickable]="true"
               [dismissable]="true"
               badge="Going"
+              [cardLabel]="'Event card ' + ($index + 1) + ' of ' + myEvents.length"
               (dismiss)="unregister($event)"
             />
           </li>
@@ -47,9 +48,17 @@
     <h2 id="upcoming-heading" class="text-lg font-semibold text-slate-800">
       Upcoming events
     </h2>
-    <app-carousel [items]="upcomingEvents" [perView]="4" label="events">
-      <ng-template let-event>
-        <app-event-card [event]="event" [clickable]="true" />
+    <app-carousel
+      [items]="upcomingEvents"
+      [perView]="4"
+      label="events"
+    >
+      <ng-template let-event let-index="index" let-total="total">
+        <app-event-card
+          [event]="event"
+          [clickable]="true"
+          [cardLabel]="'Event card ' + (index + 1) + ' of ' + total"
+        />
       </ng-template>
     </app-carousel>
   </section>

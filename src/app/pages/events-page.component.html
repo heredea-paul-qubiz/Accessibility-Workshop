@@ -1,33 +1,46 @@
 <div class="flex flex-col gap-6">
   <div>
-    <div class="text-2xl font-semibold text-slate-800">Events</div>
-    <div class="text-sm text-slate-400">Find something to attend.</div>
+    <h1 class="text-2xl font-semibold text-slate-800">Events</h1>
+    <p class="text-sm text-slate-600">Find something to attend.</p>
   </div>
 
   <app-event-filters
     [search]="search"
-    (onSearchChange)="search = $event"
+    (onSearchChange)="onSearchChange($event)"
     [location]="location"
-    (onLocationChange)="location = $event"
+    (onLocationChange)="onLocationChange($event)"
     [locations]="locations"
   />
 
-  @if (filtered.length === 0) {
-    <div
-      class="rounded-lg border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400"
-    >
-      No events match your filters.
-    </div>
-  } @else {
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      @for (event of filtered; track event.id) {
-        <app-event-card
-          [event]="event"
-          [clickable]="true"
-          [badge]="registeredIds.includes(event.id) ? 'Going' : undefined"
-          (open)="openEvent($event)"
-        />
-      }
-    </div>
-  }
+  <section class="flex flex-col gap-4" aria-labelledby="results-heading">
+    <!-- H2 keeps the outline H1 > H2 > H3 (card titles). -->
+    <h2 id="results-heading" class="sr-only">Results</h2>
+
+    <!-- Announces the result count as filters change (polite, no focus move). -->
+    <!-- Visible count updates instantly; aria-hidden so it isn't read twice. -->
+    <p class="text-sm text-slate-600" aria-hidden="true">{{ resultsText }}</p>
+    <!-- Screen reader announcement, debounced so it isn't read on every keystroke. -->
+    <p role="status" class="sr-only">{{ announcement }}</p>
+
+    @if (filtered.length > 0) {
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        @for (event of filtered; track event.id; let i = $index) {
+          <li>
+            <app-event-card
+              [event]="event"
+              [clickable]="true"
+              [badge]="registeredIds.includes(event.id) ? 'Going' : undefined"
+              [cardLabel]="'Event card ' + (i + 1) + ' of ' + filtered.length"
+            />
+          </li>
+        }
+      </ul>
+    } @else {
+      <p
+        class="rounded-lg border border-dashed border-slate-300 p-10 text-center text-sm text-slate-600"
+      >
+        No events match your filters.
+      </p>
+    }
+  </section>
 </div>

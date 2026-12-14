@@ -23,7 +23,9 @@ export class CarouselComponent<T> implements OnChanges {
   /** What the items are, used in the arrow labels ("Previous events"). */
   @Input() label = "items";
 
-  @ContentChild(TemplateRef) itemTemplate!: TemplateRef<{ $implicit: T }>;
+  /** Template context: the item, its index in the full list, and the total. */
+  @ContentChild(TemplateRef)
+  itemTemplate!: TemplateRef<{ $implicit: T; index: number; total: number }>;
 
   state = new CarouselState<T>([], this.perView);
 
@@ -59,9 +61,9 @@ export class CarouselComponent<T> implements OnChanges {
 
   arrowClasses(enabled: boolean): string {
     const base =
-      "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-lg";
+      "group flex h-12 w-12 shrink-0 items-center justify-center rounded-full border";
     const state = enabled
-      ? "border-slate-400 text-slate-700 hover:bg-slate-100"
+      ? "border-slate-500 text-slate-700 hover:border-brand-600 hover:bg-brand-600 hover:text-white"
       : "cursor-not-allowed border-slate-200 text-slate-300";
     return `${base} ${state}`;
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, ElementRef, OnInit, ViewChild } from "@angular/core";
 import { Location } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router";
 import type { EventItem } from "@/types";
@@ -26,6 +26,10 @@ export class EventDetailPageComponent implements OnInit {
   registered = false;
   modalOpen = false;
   result: PaymentResult | null = null;
+  statusMessage = "";
+
+  /** Shown after a successful payment, replacing the "Buy ticket" button. */
+  @ViewChild("goingStatus") private goingStatusRef?: ElementRef<HTMLElement>;
 
   readonly formatCurrency = formatCurrency;
   readonly formatDateTime = formatDateTime;
@@ -66,6 +70,10 @@ export class EventDetailPageComponent implements OnInit {
           text: "Payment successful. See you there!",
         };
         this.modalOpen = false;
+        this.statusMessage = "Payment successful. You are going to this event.";
+        // The "Buy ticket" button the dialog would return focus to is gone:
+        // move focus to the "You are going" confirmation instead.
+        setTimeout(() => this.goingStatusRef?.nativeElement.focus(), 50);
         break;
       case "error":
         this.result = {

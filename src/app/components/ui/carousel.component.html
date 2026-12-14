@@ -6,7 +6,15 @@
     [attr.aria-label]="'Previous ' + label"
     [class]="arrowClasses(state.canGoPrev)"
   >
-    <span aria-hidden="true">‹</span>
+    <img
+      src="icons/chevron-left.svg"
+      alt=""
+      [class]="
+        state.canGoPrev
+          ? 'h-6 w-6 group-hover:brightness-0 group-hover:invert'
+          : 'h-6 w-6 opacity-30'
+      "
+    />
   </button>
 
   <ul class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -14,7 +22,11 @@
       <li>
         <ng-container
           [ngTemplateOutlet]="itemTemplate"
-          [ngTemplateOutletContext]="{ $implicit: item }"
+          [ngTemplateOutletContext]="{
+            $implicit: item,
+            index: state.startIndex + $index,
+            total: state.items.length
+          }"
         ></ng-container>
       </li>
     }
@@ -27,7 +39,15 @@
     [attr.aria-label]="'Next ' + label"
     [class]="arrowClasses(state.canGoNext)"
   >
-    <span aria-hidden="true">›</span>
+    <img
+      src="icons/chevron-right.svg"
+      alt=""
+      [class]="
+        state.canGoNext
+          ? 'h-6 w-6 group-hover:brightness-0 group-hover:invert'
+          : 'h-6 w-6 opacity-30'
+      "
+    />
   </button>
 </div>
 

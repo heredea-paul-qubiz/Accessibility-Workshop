@@ -29,24 +29,47 @@ export class BuyTicketModalComponent {
   expiry = "";
   cvc = "";
 
+  submitted = false;
+
   readonly formatCurrency = formatCurrency;
 
   handleSubmit(): void {
+    if (!this.isComplete) {
+      this.submitted = true;
+      setTimeout(() => {
+        const first = [
+          ["card-number", this.cardError],
+          ["card-name", this.nameError],
+          ["card-expiry", this.expiryError],
+          ["card-cvc", this.cvcError],
+        ].find(([, error]) => error)?.[0];
+        if (first) {
+          document.getElementById(first)?.focus();
+        }
+      });
+      return;
+    }
     this.pay.emit();
+  }
+
+  private requiredError(value: string, message: string): string {
+    return this.submitted && value.trim() === "" ? message : "";
   }
 
   get cardError(): string {
     const isCardValid = /^\d{16}$/.test(this.card);
-    return this.card !== "" && !isCardValid
-      ? "Card number must be exactly 16 digits."
-      : "";
+    if (this.card === "") {
+      return this.requiredError(this.card, "Enter the card number.");
+    }
+    return isCardValid ? "" : "Card number must be exactly 16 digits.";
   }
 
   get nameError(): string {
     const isNameValid = /^[A-Za-z\s]+$/.test(this.name.trim());
-    return this.name !== "" && !isNameValid
-      ? "Name must only contain letters."
-      : "";
+    if (this.name === "") {
+      return this.requiredError(this.name, "Enter the name on the card.");
+    }
+    return isNameValid ? "" : "Name must only contain letters.";
   }
 
   private get expiryFormatMatch(): RegExpExecArray | null {
@@ -72,6 +95,9 @@ export class BuyTicketModalComponent {
   }
 
   get expiryError(): string {
+    if (this.expiry === "") {
+      return this.requiredError(this.expiry, "Enter the expiry date.");
+    }
     if (this.expiry !== "" && this.expiryFormatMatch === null) {
       return "Enter the expiry date in MM/YY format.";
     }
@@ -83,9 +109,10 @@ export class BuyTicketModalComponent {
 
   get cvcError(): string {
     const isCvcValid = /^\d{3}$/.test(this.cvc);
-    return this.cvc !== "" && !isCvcValid
-      ? "CVC must be exactly 3 digits."
-      : "";
+    if (this.cvc === "") {
+      return this.requiredError(this.cvc, "Enter the security code.");
+    }
+    return isCvcValid ? "" : "CVC must be exactly 3 digits.";
   }
 
   get isComplete(): boolean {

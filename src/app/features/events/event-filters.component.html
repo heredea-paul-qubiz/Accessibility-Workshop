@@ -1,30 +1,51 @@
-<div class="flex flex-wrap items-end gap-4">
+<form
+  role="search"
+  aria-label="Filter events"
+  class="flex flex-wrap items-end gap-4"
+  (submit)="$event.preventDefault()"
+>
   <div class="flex flex-col gap-1">
-    <span class="text-xs font-medium text-slate-500">Search</span>
+    <label for="event-search" class="text-sm font-medium text-slate-700">
+      Search
+    </label>
     <input
+      id="event-search"
+      type="search"
+      autocomplete="off"
       [value]="search"
       (input)="onSearchChange.emit($any($event.target).value)"
       placeholder="Search events"
-      class="w-64 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+      class="w-64 rounded-md border border-slate-500 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
     />
   </div>
 
+  <!-- Native <select>: keyboard, roles and screen reader support for free. -->
   <div class="flex flex-col gap-1">
-    <span class="text-xs font-medium text-slate-500">Location</span>
-    <app-dropdown
-      [options]="locationOptions"
+    <label for="event-location" class="text-sm font-medium text-slate-700">
+      Location
+    </label>
+    <select
+      id="event-location"
       [value]="location"
-      (valueChange)="onLocationChange.emit($event)"
-      placeholder="All locations"
-    />
+      (change)="onLocationChange.emit($any($event.target).value)"
+      class="w-56 rounded-md border border-slate-500 bg-white px-3 py-2 text-sm text-slate-800"
+    >
+      <option value="" [selected]="location === ''">All locations</option>
+      @for (option of locations; track option) {
+        <option [value]="option" [selected]="option === location">
+          {{ option }}
+        </option>
+      }
+    </select>
   </div>
 
   @if (search || location) {
-    <span
+    <button
+      type="button"
       (click)="clear()"
-      class="cursor-pointer pb-2 text-sm text-slate-400 hover:text-slate-600"
+      class="min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 underline-offset-2 hover:bg-slate-100 hover:underline"
     >
-      ✕
-    </span>
+      Clear filters
+    </button>
   }
-</div>
+</form>

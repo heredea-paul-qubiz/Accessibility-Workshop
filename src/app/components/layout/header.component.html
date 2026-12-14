@@ -34,7 +34,12 @@
             class="flex items-center gap-1 text-slate-600 hover:text-brand-600"
           >
             Admin
-            <span aria-hidden="true" class="text-xs">▾</span>
+            <img
+              src="icons/chevron-down.svg"
+              alt=""
+              class="h-5 w-5 transition-transform"
+              [class.rotate-180]="adminMenuOpen"
+            />
           </button>
           @if (adminMenuOpen) {
             <div class="absolute right-0 top-full z-20 w-32 pt-2">

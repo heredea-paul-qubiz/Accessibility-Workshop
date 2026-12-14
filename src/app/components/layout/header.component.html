@@ -1,53 +1,71 @@
-<div class="border-b border-slate-200 bg-white">
+<header class="border-b border-slate-200 bg-white">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
     <a routerLink="/dashboard" class="flex items-center gap-2 text-brand-600">
-      <span class="text-2xl">◆</span>
+      <span class="text-2xl" aria-hidden="true">◆</span>
       <span class="text-lg font-semibold">Eventer</span>
     </a>
 
-    <div class="flex items-center gap-5 text-sm">
+    <nav aria-label="Main" class="flex items-center gap-5 text-sm">
       @if (auth.isAuthenticated()) {
-        <a routerLink="/dashboard" class="text-slate-600 hover:text-brand-600"
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="font-semibold text-brand-700"
+          ariaCurrentWhenActive="page"
+          class="text-slate-600 hover:text-brand-600"
           >Dashboard</a
         >
-        <a routerLink="/events" class="text-slate-600 hover:text-brand-600"
+        <a
+          routerLink="/events"
+          routerLinkActive="font-semibold text-brand-700"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          class="text-slate-600 hover:text-brand-600"
           >Events</a
         >
       }
       @if (auth.isAdmin()) {
-        <div
-          class="relative"
-          (mouseenter)="adminMenuOpen = true"
-          (mouseleave)="adminMenuOpen = false"
-        >
-          <span class="cursor-pointer text-slate-600 hover:text-brand-600"
-            >Admin</span
+        <div #adminMenu class="relative" (focusout)="onAdminFocusOut($event)">
+          <button
+            #adminTrigger
+            type="button"
+            [attr.aria-expanded]="adminMenuOpen"
+            aria-controls="admin-menu"
+            (click)="toggleAdminMenu()"
+            class="flex items-center gap-1 text-slate-600 hover:text-brand-600"
           >
+            Admin
+            <span aria-hidden="true" class="text-xs">▾</span>
+          </button>
           @if (adminMenuOpen) {
             <div class="absolute right-0 top-full z-20 w-32 pt-2">
-              <div
+              <ul
+                id="admin-menu"
                 class="overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg"
               >
-                <a
-                  routerLink="/admin/users"
-                  (click)="adminMenuOpen = false"
-                  class="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600"
-                  >Users</a
-                >
-                <a
-                  routerLink="/admin/events"
-                  (click)="adminMenuOpen = false"
-                  class="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600"
-                  >Events</a
-                >
-              </div>
+                <li>
+                  <a
+                    routerLink="/admin/users"
+                    (click)="adminMenuOpen = false"
+                    class="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600"
+                    >Users</a
+                  >
+                </li>
+                <li>
+                  <a
+                    routerLink="/admin/events"
+                    (click)="adminMenuOpen = false"
+                    class="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600"
+                    >Events</a
+                  >
+                </li>
+              </ul>
             </div>
           }
         </div>
       }
       @if (auth.isAuthenticated()) {
         <div class="flex items-center gap-3">
-          <span class="text-slate-400">{{ auth.currentUser()?.name }}</span>
+          <span class="text-slate-500">{{ auth.currentUser()?.name }}</span>
           <button
             type="button"
             (click)="handleLogout()"
@@ -62,10 +80,10 @@
         >
         <a
           routerLink="/register"
-          class="rounded bg-brand-500 px-3 py-1.5 text-white hover:bg-brand-600"
+          class="rounded bg-brand-600 px-3 py-1.5 text-white hover:bg-brand-700"
           >Sign up</a
         >
       }
-    </div>
+    </nav>
   </div>
-</div>
+</header>

@@ -3,19 +3,29 @@
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
   >
     <div
+      #dialog
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+      tabindex="-1"
       class="w-full max-w-lg rounded-lg bg-white shadow-xl"
       (click)="$event.stopPropagation()"
+      (keydown)="onKeydown($event)"
     >
       <div
         class="flex items-center justify-between border-b border-slate-200 px-5 py-4"
       >
-        <span class="text-lg font-semibold text-slate-800">{{ title }}</span>
-        <span
+        <h2 [id]="titleId" class="text-lg font-semibold text-slate-800">
+          {{ title }}
+        </h2>
+        <button
+          type="button"
           (click)="close.emit()"
-          class="cursor-pointer text-xl leading-none text-slate-400 hover:text-slate-600"
+          aria-label="Close dialog"
+          class="flex h-11 w-11 items-center justify-center rounded-full text-xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-700"
         >
-          ×
-        </span>
+          <span aria-hidden="true">×</span>
+        </button>
       </div>
       <div class="px-5 py-4">
         <ng-content></ng-content>

@@ -1,4 +1,10 @@
-import { Component, NgZone, OnDestroy, OnInit } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  NgZone,
+  OnDestroy,
+  OnInit,
+} from "@angular/core";
 import { Router } from "@angular/router";
 import { AuthService } from "@/app/services/auth.service";
 import { SESSION_TIMEOUT_MS, WARNING_BEFORE_MS } from "@/lib/session-timeout";
@@ -18,24 +24,37 @@ export class SessionTimeoutManagerComponent implements OnInit, OnDestroy {
   private warningTimer: ReturnType<typeof setTimeout> | null = null;
   private countdownInterval: ReturnType<typeof setInterval> | null = null;
 
-  private readonly handleActivity = () => this.startTimers();
+  /**
+   * Activity (mouse, keyboard, touch) restarts the timer — but once the warning
+   * is open, only an explicit choice in the dialog closes it.
+   */
+  private readonly handleActivity = () => {
+    if (!this.showWarning) {
+      this.startTimers();
+    }
+  };
 
   constructor(
     private auth: AuthService,
     private router: Router,
     private zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     this.startTimers();
     window.addEventListener("mousemove", this.handleActivity);
     window.addEventListener("mousedown", this.handleActivity);
+    window.addEventListener("keydown", this.handleActivity);
+    window.addEventListener("touchstart", this.handleActivity);
   }
 
   ngOnDestroy(): void {
     this.clearAllTimers();
     window.removeEventListener("mousemove", this.handleActivity);
     window.removeEventListener("mousedown", this.handleActivity);
+    window.removeEventListener("keydown", this.handleActivity);
+    window.removeEventListener("touchstart", this.handleActivity);
   }
 
   handleExpire(): void {
@@ -45,6 +64,7 @@ export class SessionTimeoutManagerComponent implements OnInit, OnDestroy {
 
   stayLoggedIn(): void {
     this.startTimers();
+    this.cdr.markForCheck();
   }
 
   private clearAllTimers(): void {
@@ -61,10 +81,13 @@ export class SessionTimeoutManagerComponent implements OnInit, OnDestroy {
       this.zone.run(() => {
         this.showWarning = true;
         this.secondsLeft = Math.round(WARNING_BEFORE_MS / 1000);
+        // Zoneless app: render the warning dialog now, not on the next user event.
+        this.cdr.markForCheck();
 
         this.countdownInterval = setInterval(() => {
           this.zone.run(() => {
             this.secondsLeft = Math.max(0, this.secondsLeft - 1);
+            this.cdr.markForCheck();
           });
         }, 1000);
       });

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ElementRef, ViewChild } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 import { HeaderComponent } from "./header.component";
 import { FooterComponent } from "./footer.component";
@@ -17,4 +17,11 @@ import { SessionTimeoutManagerComponent } from "@/app/features/session/session-t
   ],
   templateUrl: "./layout.component.html",
 })
-export class LayoutComponent {}
+export class LayoutComponent {
+  @ViewChild("main") private mainRef!: ElementRef<HTMLElement>;
+
+  skipToMain(event: Event): void {
+    event.preventDefault();
+    this.mainRef.nativeElement.focus();
+  }
+}

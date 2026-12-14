@@ -1,26 +1,35 @@
 <div class="flex items-center gap-3">
-  <div
-    (click)="state.canGoPrev ? state.prev() : null"
+  <button
+    type="button"
+    (click)="prev()"
+    [attr.aria-disabled]="!state.canGoPrev"
+    [attr.aria-label]="'Previous ' + label"
     [class]="arrowClasses(state.canGoPrev)"
   >
-    ‹
-  </div>
+    <span aria-hidden="true">‹</span>
+  </button>
 
-  <div class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <ul class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     @for (item of state.visibleItems; track item) {
-      <div>
+      <li>
         <ng-container
           [ngTemplateOutlet]="itemTemplate"
           [ngTemplateOutletContext]="{ $implicit: item }"
         ></ng-container>
-      </div>
+      </li>
     }
-  </div>
+  </ul>
 
-  <div
-    (click)="state.canGoNext ? state.next() : null"
+  <button
+    type="button"
+    (click)="next()"
+    [attr.aria-disabled]="!state.canGoNext"
+    [attr.aria-label]="'Next ' + label"
     [class]="arrowClasses(state.canGoNext)"
   >
-    ›
-  </div>
+    <span aria-hidden="true">›</span>
+  </button>
 </div>
+
+<!-- Announces the new position after paging, without moving focus. -->
+<p class="sr-only" role="status" aria-live="polite">{{ positionText }}</p>

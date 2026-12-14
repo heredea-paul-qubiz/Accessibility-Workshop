@@ -1,5 +1,4 @@
-import { Component } from "@angular/core";
-import { Router } from "@angular/router";
+import { Component, ElementRef, OnInit, ViewChild } from "@angular/core";
 import type { EventItem } from "@/types";
 import { AuthService } from "@/app/services/auth.service";
 import { getEvents } from "@/lib/repositories/eventRepository";
@@ -16,30 +15,40 @@ import { CarouselComponent } from "@/app/components/ui/carousel.component";
   imports: [EventCardComponent, CarouselComponent],
   templateUrl: "./dashboard-page.component.html",
 })
-export class DashboardPageComponent {
+export class DashboardPageComponent implements OnInit {
   private readonly events: EventItem[] = getEvents();
   registeredIds: string[] = getRegistrations();
+  statusMessage = "";
 
-  constructor(
-    public auth: AuthService,
-    private router: Router,
-  ) {}
+  @ViewChild("myEventsHeading")
+  private myEventsHeading!: ElementRef<HTMLHeadingElement>;
 
-  get myEvents(): EventItem[] {
-    return this.events.filter((event) => this.registeredIds.includes(event.id));
+  constructor(public auth: AuthService) {}
+
+  // Stored (not getters) so the carousel gets a stable array and doesn't
+  // reset to page 1 on every change detection.
+  myEvents: EventItem[] = [];
+  upcomingEvents: EventItem[] = [];
+
+  ngOnInit(): void {
+    this.splitEvents();
   }
 
-  get upcomingEvents(): EventItem[] {
-    return this.events.filter(
+  private splitEvents(): void {
+    this.myEvents = this.events.filter((event) =>
+      this.registeredIds.includes(event.id),
+    );
+    this.upcomingEvents = this.events.filter(
       (event) => !this.registeredIds.includes(event.id),
     );
   }
 
-  openEvent(eventId: string): void {
-    this.router.navigate(["/events", eventId]);
-  }
-
   unregister(eventId: string): void {
+    const name = this.events.find((event) => event.id === eventId)?.name;
     this.registeredIds = unregisterEvent(eventId);
+    this.splitEvents();
+    this.statusMessage = `${name ?? "Event"} removed from your events.`;
+    // The pressed button is gone; don't let focus fall back to <body>.
+    this.myEventsHeading.nativeElement.focus();
   }
 }

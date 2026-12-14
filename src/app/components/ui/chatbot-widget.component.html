@@ -1,55 +1,84 @@
-<div class="fixed bottom-5 right-5 z-[9999]">
+<aside
+  aria-label="Chat assistant"
+  class="fixed bottom-5 right-5 z-[9999]"
+  (keydown.escape)="closeChat()"
+>
   @if (open) {
     <div
+      id="chat-panel"
       class="mb-3 flex h-96 w-80 flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
     >
       <div
-        class="flex items-center justify-between bg-brand-500 px-4 py-3 text-white"
+        class="flex items-center justify-between bg-brand-600 px-4 py-3 text-white"
       >
-        <span class="text-sm font-semibold">Eva — Event Assistant</span>
-        <span
-          (click)="open = false"
-          class="cursor-pointer text-lg leading-none"
+        <h2 class="text-sm font-semibold">Eva — Event Assistant</h2>
+        <button
+          type="button"
+          (click)="closeChat()"
+          aria-label="Close chat"
+          class="flex h-11 w-11 items-center justify-center rounded-full text-lg leading-none hover:bg-white/15"
         >
-          ×
-        </span>
+          <span aria-hidden="true">×</span>
+        </button>
       </div>
 
-      <div #list class="flex-1 space-y-2 overflow-y-auto px-3 py-3">
+      <!-- role="log": new messages are announced politely, older ones are not re-read. -->
+      <div
+        #list
+        role="log"
+        aria-live="polite"
+        aria-label="Chat messages"
+        tabindex="0"
+        class="flex-1 space-y-2 overflow-y-auto px-3 py-3"
+      >
         @for (m of messages; track $index) {
           <div
             [class]="
               m.from === 'bot'
-                ? 'max-w-[80%] rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-300'
-                : 'ml-auto max-w-[80%] rounded-lg bg-brand-500/90 px-3 py-2 text-sm text-white'
+                ? 'max-w-[80%] rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-800'
+                : 'ml-auto max-w-[80%] rounded-lg bg-brand-600 px-3 py-2 text-sm text-white'
             "
           >
+            <span class="sr-only">{{ m.from === "bot" ? "Eva:" : "You:" }}</span>
             {{ m.text }}
           </div>
         }
       </div>
 
-      <div class="flex items-center gap-2 border-t border-slate-200 px-3 py-2">
+      <form
+        class="flex items-center gap-2 border-t border-slate-200 px-3 py-2"
+        (ngSubmit)="send()"
+      >
+        <label for="chat-input" class="sr-only">Message Eva</label>
         <input
+          #input
+          id="chat-input"
+          name="draft"
+          autocomplete="off"
           [(ngModel)]="draft"
-          (keydown)="onKeyDown($event)"
           placeholder="Type a message…"
-          class="flex-1 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-300"
+          class="flex-1 rounded-md border border-slate-400 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
         />
-        <div
-          (click)="send()"
-          class="cursor-pointer select-none rounded-md bg-brand-500 px-3 py-2 text-white"
+        <button
+          type="submit"
+          aria-label="Send message"
+          class="flex h-11 w-11 items-center justify-center rounded-md bg-brand-600 text-white hover:bg-brand-700"
         >
-          ➤
-        </div>
-      </div>
+          <span aria-hidden="true">➤</span>
+        </button>
+      </form>
     </div>
   }
 
-  <div
-    (click)="open = !open"
-    class="ml-auto flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-brand-500 text-2xl text-white shadow-lg hover:bg-brand-600"
+  <button
+    #toggle
+    type="button"
+    (click)="toggleChat()"
+    [attr.aria-expanded]="open"
+    aria-controls="chat-panel"
+    [attr.aria-label]="open ? 'Close chat assistant' : 'Open chat assistant'"
+    class="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-2xl text-white shadow-lg hover:bg-brand-700"
   >
-    💬
-  </div>
-</div>
+    <span aria-hidden="true">💬</span>
+  </button>
+</aside>

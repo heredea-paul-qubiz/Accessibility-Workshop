@@ -1,9 +1,8 @@
 import {
   AfterViewChecked,
+  ChangeDetectorRef,
   Component,
   ElementRef,
-  OnDestroy,
-  OnInit,
   ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
@@ -56,9 +55,7 @@ function getReply(text: string): string {
   imports: [FormsModule],
   templateUrl: "./chatbot-widget.component.html",
 })
-export class ChatbotWidgetComponent
-  implements OnInit, AfterViewChecked, OnDestroy
-{
+export class ChatbotWidgetComponent implements AfterViewChecked {
   open = false;
   draft = "";
   messages: ChatMessage[] = [
@@ -69,13 +66,19 @@ export class ChatbotWidgetComponent
   ];
 
   @ViewChild("list") private listRef?: ElementRef<HTMLDivElement>;
+  @ViewChild("toggle") private toggleRef?: ElementRef<HTMLButtonElement>;
 
-  private openTimer?: ReturnType<typeof setTimeout>;
-
-  ngOnInit(): void {
-    // Pop-up appears on its own a moment after load, interrupting the user.
-    this.openTimer = setTimeout(() => (this.open = true), 10000);
+  /** Focus the message field whenever the panel opens. */
+  @ViewChild("input")
+  set inputRef(ref: ElementRef<HTMLInputElement> | undefined) {
+    if (ref) {
+      setTimeout(() => ref.nativeElement.focus());
+    }
   }
+
+  constructor(private cdr: ChangeDetectorRef) {}
+
+  // The chat no longer pops open by itself: it only opens when the user asks.
 
   ngAfterViewChecked(): void {
     // Keep the transcript scrolled to the newest message.
@@ -85,16 +88,15 @@ export class ChatbotWidgetComponent
     }
   }
 
-  ngOnDestroy(): void {
-    if (this.openTimer) {
-      clearTimeout(this.openTimer);
-    }
+  toggleChat(): void {
+    this.open = !this.open;
   }
 
-  onKeyDown(event: KeyboardEvent): void {
-    if (event.key === "Enter") {
-      this.send();
-    }
+  /** Esc or the close button: close and put focus back on the toggle. */
+  closeChat(): void {
+    if (!this.open) return;
+    this.open = false;
+    this.toggleRef?.nativeElement.focus();
   }
 
   send(): void {
@@ -104,9 +106,11 @@ export class ChatbotWidgetComponent
     }
     this.messages = [...this.messages, { from: "user", text }];
     this.draft = "";
-    // Bot "thinks" and replies silently — no live-region announcement.
+    // The reply lands in the role="log" region, so screen readers announce it.
     setTimeout(() => {
       this.messages = [...this.messages, { from: "bot", text: getReply(text) }];
+      // Zoneless app: timers don't trigger rendering on their own.
+      this.cdr.markForCheck();
     }, 700);
   }
 }

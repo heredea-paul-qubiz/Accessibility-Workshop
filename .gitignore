@@ -19,3 +19,6 @@ yarn-error.log*
 
 # Facilitator-only material (must NOT be shared with participants)
 FACILITATOR-ISSUE-MAP.md
+
+# Firebase
+.firebase/

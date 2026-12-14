@@ -1,4 +1,10 @@
-import { Component, ElementRef, OnInit, ViewChild } from "@angular/core";
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnInit,
+  ViewChild,
+} from "@angular/core";
 import { Location } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router";
 import type { EventItem } from "@/types";
@@ -21,7 +27,7 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
   imports: [ButtonComponent, BuyTicketModalComponent, NotFoundPageComponent],
   templateUrl: "./event-detail-page.component.html",
 })
-export class EventDetailPageComponent implements OnInit {
+export class EventDetailPageComponent implements OnInit, AfterViewInit {
   event: EventItem | undefined;
   registered = false;
   modalOpen = false;
@@ -29,6 +35,8 @@ export class EventDetailPageComponent implements OnInit {
   statusMessage = "";
 
   /** Shown after a successful payment, replacing the "Buy ticket" button. */
+  @ViewChild("eventArticle") private eventArticleRef?: ElementRef<HTMLElement>;
+
   @ViewChild("goingStatus") private goingStatusRef?: ElementRef<HTMLElement>;
 
   readonly formatCurrency = formatCurrency;
@@ -46,6 +54,10 @@ export class EventDetailPageComponent implements OnInit {
     if (this.event) {
       this.registered = isRegisteredInStore(this.event.id);
     }
+  }
+
+  ngAfterViewInit(): void {
+    setTimeout(() => this.eventArticleRef?.nativeElement.focus());
   }
 
   goBack(): void {

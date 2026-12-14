@@ -1,0 +1,121 @@
+<div class="relative flex flex-col gap-1" (focusout)="onFocusOut($event)">
+  <label [for]="fieldId" class="text-sm font-medium text-slate-700">
+    {{ label }}
+    @if (required) {
+      <span aria-hidden="true" class="text-red-700">*</span>
+    }
+  </label>
+  <span [id]="hintId" class="text-xs text-slate-600">MM/YY</span>
+
+  <div class="relative">
+    <input
+      [id]="fieldId"
+      type="text"
+      inputmode="numeric"
+      autocomplete="cc-exp"
+      maxlength="5"
+      placeholder="MM/YY"
+      [value]="text"
+      [required]="required"
+      [attr.aria-invalid]="error ? 'true' : null"
+      [attr.aria-describedby]="describedBy"
+      (input)="onInput($event)"
+      [class]="inputClasses"
+    />
+    <button
+      [id]="pickerId + '-trigger'"
+      type="button"
+      [attr.aria-label]="triggerLabel"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="pickerOpen"
+      [attr.aria-controls]="pickerId"
+      (click)="togglePicker()"
+      class="group absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-full"
+    >
+      <span
+        class="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 ease-out group-hover:bg-slate-200 group-active:bg-slate-300"
+      >
+        <img src="icons/calendar.svg" alt="" class="h-5 w-5" />
+      </span>
+    </button>
+  </div>
+
+  @if (error) {
+    <span [id]="errorId" class="flex items-center gap-1 text-xs text-red-700">
+      <span aria-hidden="true">⚠</span>
+      {{ error }}
+    </span>
+  }
+
+  @if (pickerOpen) {
+    <div
+      [id]="pickerId"
+      role="dialog"
+      aria-label="Choose expiry date"
+      (keydown)="onPickerKeydown($event)"
+      class="absolute left-0 top-full z-20 mt-2 w-72 rounded-lg border border-slate-300 bg-white p-3 shadow-xl"
+    >
+      <div class="mb-2 flex items-center justify-between">
+        <button
+          type="button"
+          aria-label="Previous year"
+          [attr.aria-disabled]="pickerYear <= minYear || null"
+          (click)="changeYear(-1)"
+          [class]="
+            'flex h-11 w-11 items-center justify-center rounded-full ' +
+            (pickerYear <= minYear ? 'cursor-not-allowed opacity-30' : 'hover:bg-slate-100')
+          "
+        >
+          <img src="icons/chevron-left.svg" alt="" class="h-5 w-5" />
+        </button>
+        <p
+          [id]="pickerId + '-year'"
+          aria-live="polite"
+          class="text-sm font-semibold text-slate-800"
+        >
+          {{ pickerYear }}
+        </p>
+        <button
+          type="button"
+          aria-label="Next year"
+          [attr.aria-disabled]="pickerYear >= maxYear || null"
+          (click)="changeYear(1)"
+          [class]="
+            'flex h-11 w-11 items-center justify-center rounded-full ' +
+            (pickerYear >= maxYear ? 'cursor-not-allowed opacity-30' : 'hover:bg-slate-100')
+          "
+        >
+          <img src="icons/chevron-right.svg" alt="" class="h-5 w-5" />
+        </button>
+      </div>
+
+      <div
+        role="group"
+        [attr.aria-labelledby]="pickerId + '-year'"
+        [attr.aria-describedby]="pickerId + '-help'"
+        class="grid grid-cols-3 gap-1"
+        (keydown)="onGridKeydown($event)"
+      >
+        @for (m of months; track m) {
+          <button
+            type="button"
+            [attr.data-month]="m"
+            [tabIndex]="m === activeMonth ? 0 : -1"
+            [attr.aria-label]="monthNames[m - 1] + ' ' + pickerYear"
+            [attr.aria-pressed]="isSelected(m)"
+            [attr.aria-disabled]="isDisabled(m) || null"
+            (click)="select(m)"
+            (focus)="activeMonth = m"
+            [class]="monthClasses(m)"
+          >
+            {{ monthShort[m - 1] }}
+          </button>
+        }
+      </div>
+      <p [id]="pickerId + '-help'" class="sr-only">
+        Use the arrow keys to move between months, and Page Up or Page Down to
+        change the year. Press Escape to close.
+      </p>
+    </div>
+  }
+</div>

@@ -1,10 +1,10 @@
 <app-modal
   [open]="open"
   [title]="'Buy ticket — ' + event.name"
+  [showClose]="false"
   (close)="close.emit()"
 >
   @if (result) {
-    <!-- role="alert": the payment outcome is announced as soon as it appears. -->
     <p
       role="alert"
       [class]="
@@ -46,15 +46,10 @@
     />
 
     <div class="grid grid-cols-2 gap-4">
-      <app-text-field
+      <app-expiry-date-field
         fieldId="card-expiry"
-        label="Expiry date"
-        [(value)]="expiry"
         [required]="true"
-        autocomplete="cc-exp"
-        inputmode="numeric"
-        [maxlength]="5"
-        hint="MM/YY"
+        [(value)]="expiry"
         [error]="expiryError"
       />
       <app-text-field

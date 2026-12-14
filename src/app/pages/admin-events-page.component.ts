@@ -14,9 +14,11 @@ import { AddEventModalComponent } from "@/app/features/admin/add-event-modal.com
 export class AdminEventsPageComponent {
   events: EventItem[] = getEvents();
   modalOpen = false;
+  statusMessage = "";
 
   handleCreate(input: NewEventInput): void {
     addEvent(input);
     this.events = getEvents();
+    this.statusMessage = `${input.name} added. ${this.events.length} events in the platform.`;
   }
 }

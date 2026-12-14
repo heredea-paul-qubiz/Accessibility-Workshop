@@ -4,6 +4,7 @@ import type { EventItem } from "@/types";
 import { ModalComponent } from "@/app/components/ui/modal.component";
 import { ButtonComponent } from "@/app/components/ui/button.component";
 import { TextFieldComponent } from "@/app/components/ui/text-field.component";
+import { ExpiryDateFieldComponent } from "@/app/components/ui/expiry-date-field.component";
 import { formatCurrency } from "@/lib/format";
 
 export interface PaymentResult {
@@ -14,7 +15,13 @@ export interface PaymentResult {
 @Component({
   selector: "app-buy-ticket-modal",
   standalone: true,
-  imports: [FormsModule, ModalComponent, ButtonComponent, TextFieldComponent],
+  imports: [
+    FormsModule,
+    ModalComponent,
+    ButtonComponent,
+    TextFieldComponent,
+    ExpiryDateFieldComponent,
+  ],
   templateUrl: "./buy-ticket-modal.component.html",
 })
 export class BuyTicketModalComponent {
@@ -99,7 +106,7 @@ export class BuyTicketModalComponent {
       return this.requiredError(this.expiry, "Enter the expiry date.");
     }
     if (this.expiry !== "" && this.expiryFormatMatch === null) {
-      return "Enter the expiry date in MM/YY format.";
+      return this.submitted ? "Enter the expiry date as MM/YY." : "";
     }
     if (this.expiry !== "" && !this.isExpiryDateValid) {
       return "Enter a valid, non-expired date.";

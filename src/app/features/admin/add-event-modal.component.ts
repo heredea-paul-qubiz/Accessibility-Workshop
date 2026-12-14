@@ -45,6 +45,16 @@ export class AddEventModalComponent {
     const validation = validateNewEvent(this.form);
     this.errors = validation;
     if (Object.keys(validation).length > 0) {
+      const order: [keyof NewEventInput, string][] = [
+        ["name", "event-name"],
+        ["image", "event-image"],
+        ["startDateTime", "event-start"],
+        ["endDateTime", "event-end"],
+        ["price", "event-price"],
+        ["maxPeople", "event-capacity"],
+      ];
+      const first = order.find(([key]) => validation[key])?.[1];
+      setTimeout(() => first && document.getElementById(first)?.focus());
       return;
     }
     this.create.emit(this.form);

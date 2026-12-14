@@ -1,19 +1,30 @@
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between">
     <div>
-      <div class="text-2xl font-semibold text-slate-800">All events</div>
-      <div class="text-sm text-slate-400">
+      <h1 class="text-2xl font-semibold text-slate-800">All events</h1>
+      <p class="text-sm text-slate-600">
         {{ events.length }} events in the platform.
-      </div>
+      </p>
     </div>
     <app-button (clicked)="modalOpen = true">Add event</app-button>
   </div>
 
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    @for (event of events; track event.id) {
-      <app-event-card [event]="event" />
-    }
-  </div>
+  <p class="sr-only" role="status">{{ statusMessage }}</p>
+
+  <section aria-labelledby="admin-events-heading">
+    <h2 id="admin-events-heading" class="sr-only">Events</h2>
+    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @for (event of events; track event.id; let i = $index) {
+        <li>
+          <app-event-card
+            [event]="event"
+            [clickable]="true"
+            [cardLabel]="'Event card ' + (i + 1) + ' of ' + events.length"
+          />
+        </li>
+      }
+    </ul>
+  </section>
 
   <app-add-event-modal
     [open]="modalOpen"

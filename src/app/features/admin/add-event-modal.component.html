@@ -1,64 +1,82 @@
 <app-modal [open]="open" title="Add event" (close)="close.emit()">
-  <form (ngSubmit)="handleSubmit()" class="flex flex-col gap-4">
+  <p class="mb-4 text-xs text-slate-600">
+    Fields marked <span aria-hidden="true">*</span> are required.
+  </p>
+
+  <form (ngSubmit)="handleSubmit()" novalidate class="flex flex-col gap-4">
     <app-text-field
+      fieldId="event-name"
       label="Event name"
+      [required]="true"
       [(value)]="form.name"
       [error]="errors.name || ''"
     />
 
     <div class="flex flex-col gap-1">
-      <span class="text-sm font-medium text-slate-700">Image</span>
+      <label for="event-image" class="text-sm font-medium text-slate-700">
+        Image <span aria-hidden="true" class="text-red-700">*</span>
+      </label>
       <input
+        id="event-image"
         type="file"
         accept="image/*"
+        required
+        [attr.aria-invalid]="errors.image ? 'true' : null"
+        [attr.aria-describedby]="errors.image ? 'event-image-error' : null"
         (change)="handleImage($any($event.target).files)"
+        class="text-sm text-slate-700 file:mr-3 file:min-h-11 file:rounded-md file:border file:border-slate-500 file:bg-white file:px-4 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-100"
       />
       @if (form.image) {
-        <img [src]="form.image" class="mt-2 h-24 w-40 rounded object-cover" />
+        <img
+          [src]="form.image"
+          alt="Selected image preview"
+          class="mt-2 h-24 w-40 rounded object-cover"
+        />
       }
       @if (errors.image) {
-        <span class="text-xs text-red-500">{{ errors.image }}</span>
+        <span
+          id="event-image-error"
+          class="flex items-center gap-1 text-xs text-red-700"
+        >
+          <span aria-hidden="true">⚠</span> {{ errors.image }}
+        </span>
       }
-    </div>
-
-    <div class="grid grid-cols-2 gap-4">
-      <div class="flex flex-col gap-1">
-        <span class="text-sm font-medium text-slate-700">Starts</span>
-        <input
-          type="datetime-local"
-          [(ngModel)]="form.startDateTime"
-          name="startDateTime"
-          class="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800"
-        />
-        @if (errors.startDateTime) {
-          <span class="text-xs text-red-500">{{ errors.startDateTime }}</span>
-        }
-      </div>
-      <div class="flex flex-col gap-1">
-        <span class="text-sm font-medium text-slate-700">Ends</span>
-        <input
-          type="datetime-local"
-          [(ngModel)]="form.endDateTime"
-          name="endDateTime"
-          class="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800"
-        />
-        @if (errors.endDateTime) {
-          <span class="text-xs text-red-500">{{ errors.endDateTime }}</span>
-        }
-      </div>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
       <app-text-field
+        fieldId="event-start"
+        label="Starts"
+        type="datetime-local"
+        [required]="true"
+        [(value)]="form.startDateTime"
+        [error]="errors.startDateTime || ''"
+      />
+      <app-text-field
+        fieldId="event-end"
+        label="Ends"
+        type="datetime-local"
+        [required]="true"
+        [(value)]="form.endDateTime"
+        [error]="errors.endDateTime || ''"
+      />
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <app-text-field
+        fieldId="event-price"
         label="Price (€)"
         type="number"
+        inputmode="decimal"
         [min]="0"
         [(value)]="form.price"
         [error]="errors.price || ''"
       />
       <app-text-field
+        fieldId="event-capacity"
         label="Max people"
         type="number"
+        inputmode="numeric"
         [min]="1"
         [(value)]="form.maxPeople"
         [error]="errors.maxPeople || ''"

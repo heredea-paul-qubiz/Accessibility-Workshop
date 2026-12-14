@@ -16,34 +16,36 @@
           type="button"
           (click)="closeChat()"
           aria-label="Close chat"
-          class="flex h-11 w-11 items-center justify-center rounded-full text-lg leading-none hover:bg-white/15"
+          class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-white shadow-md hover:bg-slate-100 focus-visible:outline-white"
         >
-          <span aria-hidden="true">×</span>
+          <img src="icons/close.svg" alt="" class="h-6 w-6" />
         </button>
       </div>
 
-      <!-- role="log": new messages are announced politely, older ones are not re-read. -->
       <div
         #list
         role="log"
         aria-live="polite"
         aria-label="Chat messages"
+        aria-describedby="chat-log-hint"
         tabindex="0"
+        (keydown)="onLogKeydown($event)"
         class="flex-1 space-y-2 overflow-y-auto px-3 py-3"
       >
-        @for (m of messages; track $index) {
+        @for (m of messages; track $index; let i = $index) {
           <div
-            [class]="
-              m.from === 'bot'
-                ? 'max-w-[80%] rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-800'
-                : 'ml-auto max-w-[80%] rounded-lg bg-brand-600 px-3 py-2 text-sm text-white'
-            "
+            tabindex="-1"
+            [attr.data-msg]="i"
+            [class]="messageClasses(m, i)"
           >
             <span class="sr-only">{{ m.from === "bot" ? "Eva:" : "You:" }}</span>
             {{ m.text }}
           </div>
         }
       </div>
+      <p id="chat-log-hint" class="sr-only">
+        Use the up and down arrow keys to read messages one by one.
+      </p>
 
       <form
         class="flex items-center gap-2 border-t border-slate-200 px-3 py-2"

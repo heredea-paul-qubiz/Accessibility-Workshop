@@ -15,12 +15,6 @@ let nextModalId = 0;
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * Accessible modal dialog:
- * - role="dialog" + aria-modal, labelled by its title
- * - moves focus inside on open, traps Tab / Shift+Tab, Esc closes
- * - returns focus to whatever opened it on close
- */
 @Component({
   selector: "app-modal",
   standalone: true,
@@ -29,13 +23,13 @@ const FOCUSABLE =
 export class ModalComponent implements OnChanges, OnDestroy {
   @Input() open = false;
   @Input() title = "";
+  @Input() showClose = true;
   @Output() close = new EventEmitter<void>();
 
   readonly titleId = `modal-title-${++nextModalId}`;
 
   private returnFocusTo: HTMLElement | null = null;
 
-  /** Runs when the dialog element enters the DOM: move focus into it. */
   @ViewChild("dialog")
   set dialogRef(ref: ElementRef<HTMLElement> | undefined) {
     if (ref) {
@@ -54,7 +48,6 @@ export class ModalComponent implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Covers modals that are removed with @if instead of toggling [open].
     if (this.open) {
       this.restoreFocus();
     }
@@ -91,10 +84,6 @@ export class ModalComponent implements OnChanges, OnDestroy {
     return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
   }
 
-  /**
-   * Focus the control marked data-autofocus, else the first control in the
-   * body, else the close button, else the dialog itself.
-   */
   private focusFirst(dialog: HTMLElement): void {
     const preferred = dialog.querySelector<HTMLElement>("[data-autofocus]");
     if (preferred) {

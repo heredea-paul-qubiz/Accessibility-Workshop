@@ -65,6 +65,9 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
     },
   ];
 
+  announcedIndex: number | null = null;
+  private announceTimer?: ReturnType<typeof setTimeout>;
+
   @ViewChild("list") private listRef?: ElementRef<HTMLDivElement>;
   @ViewChild("toggle") private toggleRef?: ElementRef<HTMLButtonElement>;
 
@@ -78,11 +81,11 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
 
   constructor(private cdr: ChangeDetectorRef) {}
 
-  // The chat no longer pops open by itself: it only opens when the user asks.
 
   ngAfterViewChecked(): void {
-    // Keep the transcript scrolled to the newest message.
-    if (this.listRef) {
+    const focusedMessage = this.listRef?.nativeElement.contains(document.activeElement) &&
+      document.activeElement !== this.listRef?.nativeElement;
+    if (this.listRef && !focusedMessage) {
       this.listRef.nativeElement.scrollTop =
         this.listRef.nativeElement.scrollHeight;
     }
@@ -92,7 +95,6 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
     this.open = !this.open;
   }
 
-  /** Esc or the close button: close and put focus back on the toggle. */
   closeChat(): void {
     if (!this.open) return;
     this.open = false;
@@ -106,11 +108,59 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
     }
     this.messages = [...this.messages, { from: "user", text }];
     this.draft = "";
-    // The reply lands in the role="log" region, so screen readers announce it.
     setTimeout(() => {
       this.messages = [...this.messages, { from: "bot", text: getReply(text) }];
-      // Zoneless app: timers don't trigger rendering on their own.
+      this.highlightAnnounced(this.messages.length - 1);
       this.cdr.markForCheck();
     }, 700);
+  }
+
+  messageClasses(m: ChatMessage, index: number): string {
+    const base =
+      "max-w-[80%] rounded-lg px-3 py-2 text-sm outline-offset-2 focus:outline focus:outline-2 focus:outline-slate-900";
+    const look =
+      m.from === "bot"
+        ? "bg-slate-100 text-slate-800"
+        : "ml-auto bg-brand-600 text-white";
+    const announced =
+      index === this.announcedIndex ? "outline outline-2 outline-slate-900" : "";
+    return `${base} ${look} ${announced}`;
+  }
+
+  onLogKeydown(event: KeyboardEvent): void {
+    const items = Array.from(
+      this.listRef?.nativeElement.querySelectorAll<HTMLElement>("[data-msg]") ?? [],
+    );
+    if (items.length === 0) return;
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    let next: number | null = null;
+    switch (event.key) {
+      case "ArrowDown":
+        next = current === -1 ? items.length - 1 : Math.min(current + 1, items.length - 1);
+        break;
+      case "ArrowUp":
+        next = current === -1 ? items.length - 1 : Math.max(current - 1, 0);
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = items.length - 1;
+        break;
+    }
+    if (next !== null) {
+      event.preventDefault();
+      items[next].focus();
+      items[next].scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  private highlightAnnounced(index: number): void {
+    clearTimeout(this.announceTimer);
+    this.announcedIndex = index;
+    this.announceTimer = setTimeout(() => {
+      this.announcedIndex = null;
+      this.cdr.markForCheck();
+    }, 4000);
   }
 }

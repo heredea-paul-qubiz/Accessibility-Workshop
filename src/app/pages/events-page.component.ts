@@ -21,17 +21,21 @@ export class EventsPageComponent implements OnDestroy {
   search = "";
   location = "";
   announcement = "";
+  /** Confirms a cleared filter before the result count. */
+  private clearedNote = "";
 
   private announceTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private cdr: ChangeDetectorRef) {}
 
   onSearchChange(value: string): void {
+    this.clearedNote = this.search && !value ? "Search cleared." : "";
     this.search = value;
     this.scheduleAnnouncement(ANNOUNCE_DELAY_MS);
   }
 
   onLocationChange(value: string): void {
+    this.clearedNote = this.location && !value ? "Location cleared." : "";
     this.location = value;
     // Same delay: lets the screen reader finish reading the new select value first.
     this.scheduleAnnouncement(ANNOUNCE_DELAY_MS);
@@ -60,7 +64,7 @@ export class EventsPageComponent implements OnDestroy {
       parts.push(`for "${this.search.trim()}"`);
     }
     parts.push(this.location ? `in ${this.location}` : "in all locations");
-    return parts.join(" ") + ".";
+    return [this.clearedNote, parts.join(" ") + "."].filter(Boolean).join(" ");
   }
 
   readonly locations: string[] = Array.from(

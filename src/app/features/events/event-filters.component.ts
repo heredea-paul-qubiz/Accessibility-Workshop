@@ -4,6 +4,7 @@ import {
   EventEmitter,
   Input,
   Output,
+  ViewChild,
 } from "@angular/core";
 
 @Component({
@@ -18,12 +19,17 @@ export class EventFiltersComponent {
   @Output() onSearchChange = new EventEmitter<string>();
   @Output() onLocationChange = new EventEmitter<string>();
 
-  constructor(private host: ElementRef<HTMLElement>) {}
+  @ViewChild("searchInput") private searchInput?: ElementRef<HTMLInputElement>;
+  @ViewChild("locationSelect")
+  private locationSelect?: ElementRef<HTMLSelectElement>;
 
-  clear(): void {
+  clearSearch(): void {
     this.onSearchChange.emit("");
+    this.searchInput?.nativeElement.focus();
+  }
+
+  clearLocation(): void {
     this.onLocationChange.emit("");
-    // The Clear button disappears once filters are empty: keep focus on the form.
-    this.host.nativeElement.querySelector<HTMLInputElement>("#event-search")?.focus();
+    this.locationSelect?.nativeElement.focus();
   }
 }

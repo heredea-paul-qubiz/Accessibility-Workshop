@@ -13,13 +13,9 @@
   />
 
   <section class="flex flex-col gap-4" aria-labelledby="results-heading">
-    <!-- H2 keeps the outline H1 > H2 > H3 (card titles). -->
     <h2 id="results-heading" class="sr-only">Results</h2>
 
-    <!-- Announces the result count as filters change (polite, no focus move). -->
-    <!-- Visible count updates instantly; aria-hidden so it isn't read twice. -->
     <p class="text-sm text-slate-600" aria-hidden="true">{{ resultsText }}</p>
-    <!-- Screen reader announcement, debounced so it isn't read on every keystroke. -->
     <p role="status" class="sr-only">{{ announcement }}</p>
 
     @if (filtered.length > 0) {
@@ -37,7 +33,7 @@
       </ul>
     } @else {
       <p
-        class="rounded-lg border border-dashed border-slate-300 p-10 text-center text-sm text-slate-600"
+        class="rounded-lg border border-dashed border-slate-400 p-10 text-center text-lg text-black"
       >
         No events match your filters.
       </p>

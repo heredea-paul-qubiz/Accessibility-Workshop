@@ -8,44 +8,67 @@
     <label for="event-search" class="text-sm font-medium text-slate-700">
       Search
     </label>
-    <input
-      id="event-search"
-      type="search"
-      autocomplete="off"
-      [value]="search"
-      (input)="onSearchChange.emit($any($event.target).value)"
-      placeholder="Search events"
-      class="w-64 rounded-md border border-slate-500 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
-    />
+    <div class="relative">
+      <input
+        #searchInput
+        id="event-search"
+        type="text"
+        autocomplete="off"
+        [value]="search"
+        (input)="onSearchChange.emit($any($event.target).value)"
+        (keydown.escape)="search && clearSearch()"
+        placeholder="Search events"
+        class="min-h-11 w-64 rounded-md border border-slate-500 bg-white py-2 pl-3 pr-11 text-sm text-slate-800 placeholder:text-slate-500"
+      />
+      @if (search) {
+        <button
+          type="button"
+          aria-label="Clear search input"
+          (click)="clearSearch()"
+          class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md hover:bg-slate-100"
+        >
+          <img src="icons/close.svg" alt="" class="h-5 w-5" />
+        </button>
+      }
+    </div>
   </div>
 
-  <!-- Native <select>: keyboard, roles and screen reader support for free. -->
   <div class="flex flex-col gap-1">
     <label for="event-location" class="text-sm font-medium text-slate-700">
       Location
     </label>
-    <select
-      id="event-location"
-      [value]="location"
-      (change)="onLocationChange.emit($any($event.target).value)"
-      class="w-56 rounded-md border border-slate-500 bg-white px-3 py-2 text-sm text-slate-800"
-    >
-      <option value="" [selected]="location === ''">All locations</option>
-      @for (option of locations; track option) {
-        <option [value]="option" [selected]="option === location">
-          {{ option }}
-        </option>
+    <div class="relative">
+      <select
+        #locationSelect
+        id="event-location"
+        [value]="location"
+        (change)="onLocationChange.emit($any($event.target).value)"
+        class="min-h-11 w-56 appearance-none rounded-md border border-slate-500 bg-white py-2 pl-3 pr-20 text-sm text-slate-800"
+      >
+        <option value="" [selected]="location === ''">All locations</option>
+        @for (option of locations; track option) {
+          <option [value]="option" [selected]="option === location">
+            {{ option }}
+          </option>
+        }
+      </select>
+      <!-- Custom arrow (native one hidden by appearance-none); clicks pass through to the select. -->
+      <img
+        src="icons/chevron-down.svg"
+        alt=""
+        class="pointer-events-none absolute right-3 top-1/2 h-6 w-6 -translate-y-1/2"
+      />
+      @if (location) {
+        <!-- Sits left of the dropdown arrow. -->
+        <button
+          type="button"
+          aria-label="Clear location input"
+          (click)="clearLocation()"
+          class="absolute inset-y-0 right-10 flex w-11 items-center justify-center hover:bg-slate-100"
+        >
+          <img src="icons/close.svg" alt="" class="h-5 w-5" />
+        </button>
       }
-    </select>
+    </div>
   </div>
-
-  @if (search || location) {
-    <button
-      type="button"
-      (click)="clear()"
-      class="min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 underline-offset-2 hover:bg-slate-100 hover:underline"
-    >
-      Clear filters
-    </button>
-  }
 </form>

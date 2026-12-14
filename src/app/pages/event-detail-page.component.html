@@ -15,14 +15,12 @@
       class="overflow-hidden rounded-xl border border-slate-200 bg-white"
       aria-labelledby="event-name"
     >
-      <!-- Decorative stock photo: the event name is the heading right below. -->
       <img [src]="event.image" alt="" class="h-64 w-full object-cover" />
       <div class="flex flex-col gap-4 p-6">
         <h1 id="event-name" class="text-2xl font-semibold text-slate-800">
           {{ event.name }}
         </h1>
 
-        <!-- Labelled facts: screen readers hear "Location: Berlin, DE", not just "Berlin, DE". -->
         <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
           <div class="flex gap-1">
             <dt class="sr-only">Location</dt>
@@ -69,7 +67,6 @@
       </div>
     </article>
 
-    <!-- Announces the payment outcome after the dialog closes. -->
     <p class="sr-only" role="status">{{ statusMessage }}</p>
 
     <app-buy-ticket-modal

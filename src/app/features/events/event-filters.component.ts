@@ -16,6 +16,8 @@ export class EventFiltersComponent {
   @Input() search = "";
   @Input() location = "";
   @Input() locations: string[] = [];
+  /** Result announcement, read by screen readers after each filter change. */
+  @Input() announcement = "";
   @Output() onSearchChange = new EventEmitter<string>();
   @Output() onLocationChange = new EventEmitter<string>();
 

@@ -10,13 +10,13 @@
     [location]="location"
     (onLocationChange)="onLocationChange($event)"
     [locations]="locations"
+    [announcement]="announcement"
   />
 
   <section class="flex flex-col gap-4" aria-labelledby="results-heading">
     <h2 id="results-heading" class="sr-only">Results</h2>
 
     <p class="text-sm text-slate-600" aria-hidden="true">{{ resultsText }}</p>
-    <p role="status" class="sr-only">{{ announcement }}</p>
 
     @if (filtered.length > 0) {
       <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
